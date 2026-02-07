@@ -2,1101 +2,1773 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI声控提词器</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电气维修百科全书 - 完整详实版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: #000;
-            color: #fff;
-            overflow: hidden;
-            touch-action: none;
-        }
-
-        /* 启动页面 */
-        .start-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 20px;
-            transition: opacity 0.5s;
-        }
-
-        .start-screen.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .logo {
-            font-size: 48px;
-            margin-bottom: 20px;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .start-title {
-            font-size: 28px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .start-subtitle {
-            font-size: 16px;
-            color: #888;
-            margin-bottom: 40px;
-            text-align: center;
-        }
-
-        .script-input-area {
-            width: 100%;
-            max-width: 500px;
-            margin-bottom: 20px;
-        }
-
-        .script-textarea {
-            width: 100%;
-            height: 200px;
-            background: rgba(255,255,255,0.1);
-            border: 2px solid rgba(255,255,255,0.2);
-            border-radius: 12px;
-            padding: 15px;
-            color: #fff;
-            font-size: 16px;
-            resize: none;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        .script-textarea:focus {
-            border-color: #00d4ff;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
-            color: #fff;
-            border: none;
-            padding: 16px 48px;
-            font-size: 18px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
-            transition: transform 0.2s, box-shadow 0.2s;
-            width: 100%;
-            max-width: 300px;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.95);
-            box-shadow: 0 2px 10px rgba(0, 212, 255, 0.3);
-        }
-
-        .btn-secondary {
-            background: rgba(255,255,255,0.1);
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.3);
-            padding: 12px 24px;
-            font-size: 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: all 0.3s;
-        }
-
-        /* 提词器主界面 */
-        .teleprompter-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            display: none;
-            flex-direction: column;
-        }
-
-        .teleprompter-container.active {
-            display: flex;
-        }
-
-        /* 控制栏 */
-        .control-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: rgba(0,0,0,0.9);
-            backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 15px;
-            z-index: 100;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            transition: transform 0.3s;
-        }
-
-        .control-bar.hidden {
-            transform: translateY(-100%);
-        }
-
-        .control-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .control-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(255,255,255,0.1);
-            color: #fff;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .control-btn:active {
-            background: rgba(255,255,255,0.3);
-            transform: scale(0.9);
-        }
-
-        .control-btn.active {
-            background: #00d4ff;
-            color: #000;
-        }
-
-        .status-indicator {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            color: #888;
-            padding: 6px 12px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ff4444;
-            transition: background 0.3s;
-        }
-
-        .status-dot.listening {
-            background: #00ff88;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        /* 速度调节滑块 */
-        .speed-control {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: #888;
-        }
-
-        .speed-slider {
-            width: 80px;
-            height: 4px;
-            -webkit-appearance: none;
-            appearance: none;
-            background: rgba(255,255,255,0.2);
-            border-radius: 2px;
-            outline: none;
-        }
-
-        .speed-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #00d4ff;
-            cursor: pointer;
-        }
-
-        /* 文本显示区域 */
-        .text-display {
-            flex: 1;
-            overflow: hidden;
-            position: relative;
-            padding: 80px 20px 150px;
-            background: #000;
-        }
-
-        .text-content {
-            position: absolute;
-            width: 100%;
-            left: 0;
-            padding: 0 20px;
-            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            will-change: transform;
-        }
-
-        .text-line {
-            font-size: 32px;
-            line-height: 1.6;
-            margin-bottom: 20px;
-            color: rgba(255,255,255,0.4);
-            transition: all 0.3s;
-            text-align: center;
-            padding: 10px;
-            border-radius: 8px;
-        }
-
-        .text-line.active {
-            color: #00ff88;
-            font-size: 36px;
-            font-weight: bold;
-            text-shadow: 0 0 20px rgba(0,255,136,0.3);
-            background: rgba(0,255,136,0.05);
-        }
-
-        .text-line.passed {
-            color: rgba(255,255,255,0.2);
-        }
-
-        /* 进度条 */
-        .progress-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #00d4ff, #00ff88);
-            transition: width 0.3s;
-            z-index: 101;
-        }
-
-        /* 语音识别可视化 */
-        .voice-visualizer {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            height: 40px;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-        }
-
-        .voice-visualizer.active {
-            opacity: 1;
-        }
-
-        .voice-bar {
-            width: 4px;
-            background: linear-gradient(to top, #00d4ff, #00ff88);
-            border-radius: 2px;
-            transition: height 0.1s;
-        }
-
-        /* 提示信息 */
-        .toast {
-            position: fixed;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: rgba(0,0,0,0.9);
-            color: #fff;
-            padding: 12px 24px;
-            border-radius: 25px;
-            font-size: 14px;
-            opacity: 0;
-            transition: all 0.3s;
-            z-index: 200;
-            border: 1px solid rgba(255,255,255,0.1);
-            white-space: nowrap;
-        }
-
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-
-        /* 设置面板 */
-        .settings-panel {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(20,20,20,0.98);
-            border-top: 1px solid rgba(255,255,255,0.1);
-            padding: 20px;
-            transform: translateY(100%);
-            transition: transform 0.3s;
-            z-index: 99;
-            max-height: 50vh;
-            overflow-y: auto;
-        }
-
-        .settings-panel.open {
-            transform: translateY(0);
-        }
-
-        .setting-item {
-            margin-bottom: 20px;
-        }
-
-        .setting-label {
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .font-size-options {
-            display: flex;
-            gap: 10px;
-        }
-
-        .size-btn {
-            flex: 1;
-            padding: 10px;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: #fff;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .size-btn.active {
-            background: #00d4ff;
-            color: #000;
-            border-color: #00d4ff;
-        }
-
-        .theme-options {
-            display: flex;
-            gap: 10px;
-        }
-
-        .theme-btn {
-            flex: 1;
-            padding: 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .theme-btn.white {
-            background: #fff;
-            color: #000;
-        }
-
-        .theme-btn.black {
-            background: #000;
-            color: #fff;
-            border: 1px solid #333;
-        }
-
-        .theme-btn.green {
-            background: #003300;
-            color: #00ff00;
-        }
-
-        .theme-btn.active {
-            border-color: #00d4ff;
-            box-shadow: 0 0 0 2px rgba(0,212,255,0.3);
-        }
-
-        /* 滚动模式指示器 */
-        .mode-badge {
-            position: fixed;
-            top: 70px;
-            right: 15px;
-            background: rgba(0,212,255,0.2);
-            color: #00d4ff;
-            padding: 6px 12px;
-            border-radius: 15px;
-            font-size: 12px;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.3s;
-            z-index: 98;
-        }
-
-        .mode-badge.show {
-            opacity: 1;
-        }
-
-        /* 响应式调整 */
-        @media (max-width: 480px) {
-            .text-line {
-                font-size: 24px;
-            }
-            .text-line.active {
-                font-size: 28px;
-            }
-            .control-bar {
-                height: 50px;
-            }
-            .control-btn {
-                width: 36px;
-                height: 36px;
-                font-size: 16px;
-            }
-        }
-
-        /* 横屏提示 */
-        .orientation-tip {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            z-index: 1001;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            padding: 20px;
-            text-align: center;
-        }
-
-        @media (orientation: landscape) and (max-height: 500px) {
-            .orientation-tip {
-                display: flex;
-            }
-        }
+        body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background-color: #f8fafc; }
+        .electric-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e40af 50%, #3b82f6 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .category-active { background: linear-gradient(90deg, #dbeafe 0%, #bfdbfe 100%); border-left: 4px solid #2563eb; color: #1e40af; }
+        .tag-easy { background: #10b981; color: white; }
+        .tag-medium { background: #3b82f6; color: white; }
+        .tag-hard { background: #f59e0b; color: white; }
+        .tag-expert { background: #7c3aed; color: white; }
+        .tag-emergency { background: #dc2626; color: white; animation: pulse 2s infinite; }
+        .safety-alert { background: repeating-linear-gradient(45deg, #fef3c7, #fef3c7 10px, #fde68a 10px, #fde68a 20px); }
+        .detail-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) { .detail-grid { grid-template-columns: repeat(2, 1fr); } }
+        .solution-step { border-left: 3px solid #10b981; padding-left: 1rem; margin-bottom: 0.75rem; }
+        .cause-item { border-left: 3px solid #3b82f6; padding-left: 0.75rem; margin-bottom: 0.5rem; }
+        .symptom-item { border-left: 3px solid #ef4444; padding-left: 0.75rem; margin-bottom: 0.5rem; }
     </style>
-<base target="_blank">
 </head>
-<body>
+<body class="text-slate-800">
 
-    <!-- 横屏提示 -->
-    <div class="orientation-tip" id="orientationTip">
-        <div style="font-size: 48px; margin-bottom: 20px;">📱</div>
-        <h2>请竖屏使用</h2>
-        <p style="color: #888; margin-top: 10px;">提词器在竖屏模式下体验更佳</p>
+    <!-- Critical Safety Banner -->
+    <div class="safety-alert border-b-2 border-yellow-500 px-4 py-2 text-center text-sm font-bold text-yellow-900">
+        <i class="fas fa-radiation mr-2"></i>
+        安全警告：电气维修存在触电、爆炸、高空坠落风险！高压/防爆/电梯作业需持特种作业证！
     </div>
 
-    <!-- 启动页面 -->
-    <div class="start-screen" id="startScreen">
-        <div class="logo">🎙️</div>
-        <h1 class="start-title">AI 声控提词器</h1>
-        <p class="start-subtitle">智能语音识别，自动滚动跟读</p>
-        
-        <div class="script-input-area">
-            <textarea 
-                class="script-textarea" 
-                id="scriptInput" 
-                placeholder="请在此粘贴您的演讲稿或台词...
+    <!-- Header -->
+    <header class="electric-gradient text-white shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-sm border border-white/20">
+                        <i class="fas fa-bolt text-2xl text-yellow-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">电气维修百科全书</h1>
+                        <p class="text-blue-100 text-xs">完整详实版 - 180个专业技术案例</p>
+                    </div>
+                </div>
                 
-示例：
-大家好，欢迎来到今天的演讲。
-今天我要分享的主题是人工智能。
-人工智能正在改变我们的生活方式。
-让我们一起探索这个 fascinating 的领域。 "
-            ></textarea>
+                <div class="w-full md:w-1/2 max-w-2xl relative">
+                    <input type="text" id="searchInput" placeholder="搜索：故障现象、设备型号、关键词..." 
+                        class="w-full px-6 py-3 rounded-full text-slate-800 bg-white/95 border-0 shadow-lg outline-none text-sm placeholder-slate-400">
+                    <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
         </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
         
-        <button class="btn-primary" onclick="startTeleprompter()">开始使用</button>
-        <button class="btn-secondary" onclick="loadDemo()">加载示例文本</button>
-        
-        <div style="margin-top: 30px; text-align: center; color: #666; font-size: 12px;">
-            <p>支持中文/英文语音识别</p>
-            <p style="margin-top: 5px;">请允许麦克风权限以使用声控功能</p>
+        <!-- Sidebar -->
+        <aside class="lg:w-72 flex-shrink-0">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-24">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                    <h2 class="font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fas fa-layer-group text-blue-600"></i>
+                        专业分类
+                    </h2>
+                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">20类</span>
+                </div>
+                <nav class="p-2 space-y-1 max-h-[70vh] overflow-y-auto" id="categoryNav"></nav>
+                
+                <!-- Professional Tools -->
+                <div class="p-4 border-t border-slate-200 bg-slate-50">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">工程计算工具</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="showCalc('power')" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-blue-500 hover:text-blue-600 transition-colors text-center">
+                            <i class="fas fa-calculator block text-lg mb-1 text-slate-400"></i>
+                            功率电流
+                        </button>
+                        <button onclick="showCalc('cable')" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-blue-500 hover:text-blue-600 transition-colors text-center">
+                            <i class="fas fa-wire block text-lg mb-1 text-slate-400"></i>
+                            电缆选型
+                        </button>
+                        <button onclick="showCalc('voltageDrop')" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-blue-500 hover:text-blue-600 transition-colors text-center">
+                            <i class="fas fa-arrow-down block text-lg mb-1 text-slate-400"></i>
+                            压降计算
+                        </button>
+                        <button onclick="showColorCode()" class="p-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-blue-500 hover:text-blue-600 transition-colors text-center">
+                            <i class="fas fa-palette block text-lg mb-1 text-slate-400"></i>
+                            色环电阻
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500">收录案例</p>
+                            <p class="text-2xl font-bold text-slate-800" id="totalCount">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                            <i class="fas fa-database"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500">技术领域</p>
+                            <p class="text-2xl font-bold text-slate-800">20</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500">特种作业</p>
+                            <p class="text-2xl font-bold text-slate-800">25+</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500">版本</p>
+                            <p class="text-xl font-bold text-slate-800">v3.1</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
+                            <i class="fas fa-code-branch"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="flex flex-col md:flex-row items-center justify-between mb-4 gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                <h2 id="currentCategory" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-blue-600 rounded-full"></span>
+                    全库检索
+                </h2>
+                <div class="flex gap-2">
+                    <select id="difficultyFilter" onchange="filterByDifficulty()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500">
+                        <option value="all">所有难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                        <option value="expert">专家</option>
+                        <option value="emergency">紧急</option>
+                    </select>
+                    <button onclick="toggleView('grid')" class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600" id="gridViewBtn">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button onclick="toggleView('list')" class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600" id="listViewBtn">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div id="contentArea" class="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3"></div>
+            
+            <div id="emptyState" class="hidden text-center py-20">
+                <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-search text-4xl text-slate-300"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-700">未找到匹配内容</h3>
+                <p class="text-slate-500 text-sm mt-2">尝试使用更宽泛的关键词或清除筛选条件</p>
+            </div>
+
+            <!-- Pagination -->
+            <div class="mt-6 flex justify-center gap-2" id="pagination"></div>
+        </main>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-hidden flex flex-col">
+            <div class="electric-gradient p-6 text-white flex justify-between items-start">
+                <div class="flex-1 pr-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="modalCategory" class="px-3 py-1 bg-white/20 rounded-full text-xs font-medium backdrop-blur-sm"></span>
+                        <span id="modalDifficulty" class="px-2 py-0.5 rounded text-xs font-bold bg-white/90"></span>
+                    </div>
+                    <h3 id="modalTitle" class="text-2xl font-bold leading-tight"></h3>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50" id="modalContent"></div>
+            <div class="p-4 border-t border-slate-200 bg-white flex justify-between items-center">
+                <span class="text-xs text-slate-500">
+                    <i class="fas fa-shield-alt mr-1 text-emerald-600"></i>
+                    内容仅供参考，高压/特种作业需持证并按国标执行
+                </span>
+                <button onclick="closeModal()" class="px-6 py-2 bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-700 transition-colors">
+                    关闭
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- 提词器主界面 -->
-    <div class="teleprompter-container" id="teleprompter">
-        <!-- 控制栏 -->
-        <div class="control-bar" id="controlBar">
-            <div class="control-group">
-                <button class="control-btn" onclick="toggleVoiceControl()" id="voiceBtn" title="声控开关">
-                    🎤
-                </button>
-                <div class="status-indicator">
-                    <div class="status-dot" id="statusDot"></div>
-                    <span id="statusText">就绪</span>
-                </div>
-            </div>
-            
-            <div class="control-group">
-                <div class="speed-control">
-                    <span>慢</span>
-                    <input type="range" class="speed-slider" id="speedSlider" min="1" max="5" value="3" onchange="updateSpeed()">
-                    <span>快</span>
-                </div>
-                <button class="control-btn" onclick="toggleSettings()" title="设置">
-                    ⚙️
-                </button>
-                <button class="control-btn" onclick="exitTeleprompter()" title="退出" style="color: #ff4444;">
-                    ✕
+    <!-- Calculator Modal -->
+    <div id="calcModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-slate-800" id="calcTitle">计算器</h3>
+                <button onclick="closeCalcModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
-        </div>
-
-        <!-- 模式标签 -->
-        <div class="mode-badge" id="modeBadge">🎤 声控模式</div>
-
-        <!-- 文本显示区域 -->
-        <div class="text-display" id="textDisplay" onclick="toggleControls()">
-            <div class="text-content" id="textContent"></div>
-        </div>
-
-        <!-- 语音识别可视化 -->
-        <div class="voice-visualizer" id="voiceVisualizer">
-            <div class="voice-bar" style="height: 10px;"></div>
-            <div class="voice-bar" style="height: 20px;"></div>
-            <div class="voice-bar" style="height: 15px;"></div>
-            <div class="voice-bar" style="height: 25px;"></div>
-            <div class="voice-bar" style="height: 18px;"></div>
-        </div>
-
-        <!-- 进度条 -->
-        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
-
-        <!-- 设置面板 -->
-        <div class="settings-panel" id="settingsPanel">
-            <div class="setting-item">
-                <label class="setting-label">文字大小</label>
-                <div class="font-size-options">
-                    <button class="size-btn" onclick="setFontSize('small')">小</button>
-                    <button class="size-btn active" onclick="setFontSize('medium')">中</button>
-                    <button class="size-btn" onclick="setFontSize('large')">大</button>
-                </div>
-            </div>
-            
-            <div class="setting-item">
-                <label class="setting-label">主题颜色</label>
-                <div class="theme-options">
-                    <button class="theme-btn white" onclick="setTheme('white')">白底黑字</button>
-                    <button class="theme-btn black active" onclick="setTheme('black')">黑底白字</button>
-                    <button class="theme-btn green" onclick="setTheme('green')">护眼绿</button>
-                </div>
-            </div>
-
-            <div class="setting-item">
-                <label class="setting-label">滚动灵敏度</label>
-                <div style="display: flex; align-items: center; gap: 10px; color: #888; font-size: 14px;">
-                    <input type="range" style="flex:1" min="1" max="10" value="5" id="sensitivitySlider" onchange="updateSensitivity()">
-                    <span id="sensitivityValue">5</span>
-                </div>
-            </div>
-
-            <div class="setting-item">
-                <label class="setting-label">手动控制</label>
-                <div style="display: flex; gap: 10px;">
-                    <button class="size-btn" onclick="manualScroll(-1)" style="flex:1;">⬆️ 上滚</button>
-                    <button class="size-btn" onclick="manualScroll(1)" style="flex:1;">⬇️ 下滚</button>
-                </div>
-            </div>
+            <div id="calcContent" class="space-y-4"></div>
         </div>
     </div>
-
-    <!-- 提示信息 -->
-    <div class="toast" id="toast"></div>
 
     <script>
-        // 全局变量
-        let recognition = null;
-        let isListening = false;
-        let scriptLines = [];
-        let currentLine = 0;
-        let scrollSpeed = 3;
-        let sensitivity = 5;
-        let voiceControlEnabled = false;
-        let fontSize = 'medium';
-        let autoScrollInterval = null;
-        let lastMatchTime = 0;
-        let consecutiveMatches = 0;
+        // 完整详实的数据库 - 180个详细案例
+        const repairDatabase = [
+            // ==================== 照明电路 (1-10) ====================
+            {
+                id: 1,
+                category: "lighting",
+                categoryName: "照明电路",
+                icon: "fa-lightbulb",
+                title: "LED灯具完全失效（驱动电源故障）",
+                symptoms: ["灯具通电后完全不亮，无微弱光亮","开关状态变化无任何反应","多盏灯具同时熄灭","配电箱对应空开未跳闸"],
+                causes: [
+                    "LED驱动电源（恒流源）内部整流桥堆击穿",
+                    "滤波电解电容鼓包漏液导致无输出",
+                    "开关电源芯片（如OB2263）损坏",
+                    "变压器初级绕组开路或烧断",
+                    "输入端保险丝熔断（通常伴随后级短路）"
+                ],
+                solutions: [
+                    "断电后用万用表测量驱动输出端电压（正常应有30-80V直流，视灯珠串数而定），若无电压则确定驱动损坏",
+                    "更换同规格驱动电源（注意输出电压范围和电流匹配，如36V/300mA），保留原接头或焊接绝缘",
+                    "若驱动有电但灯不亮，用万用表二极管档测量灯珠，不发光者为损坏，可短接坏珠应急或整板更换",
+                    "检查输入端是否有220V电压，排查开关触点是否氧化（万用表通断档测量开关两端）",
+                    "检查线路接头，特别是吊顶内接线端子是否氧化松动，重新剥线并缠绕5-7圈后绝缘包扎"
+                ],
+                difficulty: "easy",
+                tools: ["万用表","验电笔","绝缘胶带","剥线钳","梯子"],
+                warning: "铝扣板吊顶作业需确认龙骨承重，严禁直接踩在石膏板上"
+            },
+            {
+                id: 2,
+                category: "lighting",
+                categoryName: "照明电路",
+                icon: "fa-lightbulb",
+                title: "LED关灯后微亮（鬼火现象）",
+                symptoms: ["关闭开关后灯具仍微亮，夜间可见","微亮程度随环境湿度变化","更换灯具后问题依旧","智能开关控制尤为明显"],
+                causes: [
+                    "开关控制零线而非火线（火线直接进灯，零线经开关，导致灯体带电通过分布电容放电）",
+                    "电子开关/智能开关内部指示灯或待机电路产生漏电流（约0.5-2mA）",
+                    "长距离布线（>50米）零线感应电压（分布电容效应）",
+                    "驱动电源为非隔离型或滤波不良，对地存在泄漏电流"
+                ],
+                solutions: [
+                    "用验电笔确认开关控制的是火线还是零线（开关关闭后灯头处不应有电），如控制零线需调换线路",
+                    "在灯具两端并联470kΩ/1W电阻或0.1μF/275V安规电容作为泄放通路（吸收感应电）",
+                    "更换机械开关替代智能开关，或拆除开关内部的氖泡指示灯",
+                    "更换隔离型驱动电源（变压器隔离），避免非隔离驱动对地泄漏",
+                    "对于长距离线路，在配电端加装隔离变压器或采用双控开关改接方式彻底断开火线"
+                ],
+                difficulty: "medium",
+                tools: ["验电笔","万用表","螺丝刀","电阻/电容"],
+                warning: "必须确认零火线，带电操作有触电风险；并联电阻需做好绝缘防止短路"
+            },
+            {
+                id: 3,
+                category: "lighting",
+                categoryName: "照明电路",
+                icon: "fa-lightbulb",
+                title: "双控/多控开关接线错误",
+                symptoms: ["一个开关能开不能关，另一个正常","双控逻辑混乱，有时两个同时控制有时无效","需要多次操作才能开灯","新增中途开关后整个系统失效"],
+                causes: [
+                    "双控开关公共端（L）与触点端（L1/L2）接反，导致电路不通或形成串联分压",
+                    "使用了单控开关代替双控开关（单控只有2个端子，无法构成回路）",
+                    "中途开关（多控开关）接线错误，未正确桥接两个双控之间的线路",
+                    "线路中间断点或接线盒内接头氧化导致通断不良"
+                ],
+                solutions: [
+                    "识别双控开关三个端子：L为公共端（进火线或出灯线），L1/L2为触点端（接双联线）。火线进第一个开关的L，灯线接第二个开关的L，两个开关之间用两根线（双联线）分别接L1-L1、L2-L2",
+                    "中途开关（多控）有4个或6个端子，需将两个双控之间的两根线断开，分别接入中途开关的输入/输出端，实现中途切断",
+                    "用万用表通断档逐段测试线路：火线→开关1→双联线→开关2→灯线，确认每段导通",
+                    "如线路混乱，建议重新布线：从配电箱引火线到开关1，开关1到开关2布3根线（1火+2控制），开关2到灯布1根灯线"
+                ],
+                difficulty: "medium",
+                tools: ["万用表（通断档）","验电笔","螺丝刀","标签纸（标记线路）"],
+                note: "双控接线务必先画接线图，用标签标记每根线功能；多控超过3个位置建议改用智能开关无线控制"
+            },
+            {
+                id: 4,
+                category: "lighting",
+                categoryName: "照明电路",
+                icon: "fa-lightbulb",
+                title: "荧光灯（日光灯）改造LED故障",
+                symptoms: ["改造后LED灯板闪烁","灯管两端发红但无法启动","镇流器过热冒烟","功率因数校正电容爆炸"],
+                causes: [
+                    "未拆除原电感镇流器直接并接LED灯板，导致串联阻抗分压不足",
+                    "启辉器未短路或移除，造成电路断开",
+                    "LED改造套件极性接反（部分套件对极性敏感）",
+                    "灯座接触不良或灯管 pin 脚氧化"
+                ],
+                solutions: [
+                    "彻底改造：拆除电感镇流器（短接或移除），拆除启辉器，将220V火线零线直接接至灯座两端（不再经过任何镇流器件）",
+                    "保留启辉器座但移除启辉器内部元件，或直接短接启辉器座两端",
+                    "确认LED灯板极性（一般不分极性，但部分隔离驱动有要求），如接反请调换",
+                    "清洁灯座铜片（用砂纸打磨氧化层），确保灯管插入后接触紧密；如灯座老化需更换T8灯座"
+                ],
+                difficulty: "easy",
+                tools: ["螺丝刀","剥线钳","绝缘胶带","万用表"],
+                note: "LED改造需 bypass 镇流器，直接接220V至灯座两端；保留镇流器会导致功率因数低和发热"
+            },
+            {
+                id: 5,
+                category: "lighting",
+                categoryName: "照明电路",
+                icon: "fa-lightbulb",
+                title: "智能灯具配网失败（WiFi连接故障）",
+                symptoms: ["米家/华为/天猫精灵APP无法发现设备","配网进度卡在99%后失败","设备显示离线但局域网内可控制","特定品牌路由器无法连接"],
+                causes: [
+                    "智能灯具仅支持2.4GHz WiFi，而手机连接了5GHz频段或路由器开启双频合一导致识别错误",
+                    "WiFi信道与蓝牙/Zigbee冲突（通常为信道1/6/11拥堵）",
+                    "路由器开启MAC地址过滤或防蹭网功能，拦截了设备注册",
+                    "WiFi密码包含特殊字符或中文，设备固件解析失败"
+                ],
+                solutions: [
+                    "关闭路由器的'双频合一'功能，确保手机明确连接2.4G WiFi（名称通常为xxx_2.4G）后再进行配网",
+                    "将路由器信道固定为1、6或11（避免自动跳频），带宽设为20MHz（非40MHz）以提高兼容性",
+                    "暂时关闭MAC过滤和防蹭网，或手动将设备MAC加入白名单",
+                    "将WiFi密码改为纯英文+数字组合，避免特殊符号；确保密码长度不超过32位",
+                    "对于蓝牙Mesh设备（如米家蓝牙mesh灯），需确保附近有已插电的蓝牙网关（小爱音箱等）"
+                ],
+                difficulty: "easy",
+                tools: ["手机APP","路由器管理后台权限"],
+                note: "不同生态需使用对应APP：米家、华为智慧生活、天猫精灵、HomeKit等；Zigbee设备需配合专用网关"
+            },
 
-        // 初始化语音识别
-        function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast('您的浏览器不支持语音识别，请使用 Chrome 或 Safari');
-                return null;
+            // ==================== 插座开关 (6-12) ====================
+            {
+                id: 6,
+                category: "outlet",
+                categoryName: "插座开关",
+                icon: "fa-plug",
+                title: "插座无电/接触不良（铜片疲劳）",
+                symptoms: ["插头插入后松动易脱落","电器时通时断，晃动插头恢复","插座内部有电弧放电声","面板发热甚至烧焦痕迹"],
+                causes: [
+                    "插座内部磷铜片疲劳失去弹性（多次插拔后夹持力<1N）",
+                    "背后接线螺丝松动，导线与铜排接触不良产生氧化",
+                    "上游微型断路器（MCB）因过载或短路跳闸",
+                    "插座内部电弧烧蚀导致接触面碳化，接触电阻增大"
+                ],
+                solutions: [
+                    "更换新插座（推荐公牛、西门子、施耐德等品牌，选择带儿童安全门、铜片厚度>0.6mm的产品）",
+                    "接线规范：面对插座面板，左孔接零线(N，通常为蓝线)，右孔接火线(L，通常为红/棕线)，上孔接地线(PE，黄绿双色线)",
+                    "多股软线需使用针型端子或搪锡后接入，避免铜丝分散导致接触不良；紧固螺丝至0.8-1.0N·m扭矩",
+                    "如为跳闸，复位断路器后逐一插入电器排查；如发现焦糊味或烧黑，必须更换插座并检查上游线路绝缘"
+                ],
+                difficulty: "easy",
+                tools: ["验电笔","十字/一字螺丝刀","新插座（86型或118型）","剥线钳"],
+                warning: "潮湿环境（卫生间、厨房）必须使用IP54防水盒；严禁铜铝直接连接，需使用铜铝过渡端子"
+            },
+            {
+                id: 7,
+                category: "outlet",
+                categoryName: "插座开关",
+                icon: "fa-plug",
+                title: "漏电保护器（RCBO）频繁跳闸",
+                symptoms: ["插入电器瞬间跳闸，漏保按钮弹出","特定电器使用时跳闸，其他正常","雨天或潮湿天气频发","漏保测试按钮按下不跳闸"],
+                causes: [
+                    "电器本身绝缘损坏（如电热水器加热管对地漏电、洗衣机电机受潮）",
+                    "插座回路线路绝缘破损（钉钉子误伤、老鼠咬破、老化开裂）",
+                    "漏保过于灵敏（额定动作电流30mA，动作时间<0.1s）或本身故障老化",
+                    "零线接地混接或重复接地，导致正常工作电流部分经地线返回"
+                ],
+                solutions: [
+                    "排查法：断开所有用电器，复位漏保后逐一插入，定位故障电器；用兆欧表测量电器插头火线/零线对地绝缘（应>2MΩ）",
+                    "检查卫生间、厨房插座防水盒密封性，内部如有凝结水需干燥处理并改善通风",
+                    "用兆欧表测量线路对地绝缘电阻（应>0.5MΩ），找出破皮点后更换整段线路（禁止简单包扎）",
+                    "每月按一次漏保测试键(T)，如不跳闸说明漏保失效需立即更换；选择知名品牌（ABB、施耐德、正泰）",
+                    "检查配电箱内零线排(N)与地线排(PE)是否严格分开，严禁零地混接"
+                ],
+                difficulty: "medium",
+                tools: ["兆欧表（500V）","万用表","新漏保（1P+N或2P）","螺丝刀"],
+                warning: "漏保跳闸表明存在触电风险，严禁短接使用或绕过漏保直接接空开！"
+            },
+            {
+                id: 8,
+                category: "outlet",
+                categoryName: "插座开关",
+                icon: "fa-plug",
+                title: "地线缺失/带电（致命隐患）",
+                symptoms: ["验电笔测试地线孔氖泡发亮","触摸电器金属外壳有麻手感","漏电保护器不动作但人有触电感觉","电脑机箱漏电，USB口电手"],
+                causes: [
+                    "装修时未铺设地线（农村或老房常见），仅火零两线",
+                    "配电箱地线排(PE)松动或氧化，接地干线断开",
+                    "零线与地线混接（TN-C-S系统入户后未严格分开）",
+                    "邻居漏电通过公共接地网传导，或三相不平衡导致零线电位漂移"
+                ],
+                solutions: [
+                    "用万用表测量：火线对地线电压应≈220V，零线对地线电压应≈0V（<5V）。如地线对火线电压为0，说明地线未接或断开",
+                    "追踪地线连通性：从插座地线孔→配电箱地线排→入户总地线→接地极，逐级检查导通（万用表通断档，蜂鸣即通）",
+                    "如线路无地线，必须穿入黄绿双色绝缘铜芯线作为保护地线（严禁用零线代替！），并可靠连接至接地极",
+                    "在卫生间等潮湿场所安装等电位联结端子箱，将金属管道、地漏、插座地线汇接，防止跨步电压",
+                    "如为感应电（通常<36V），可在插座处并联0.1μF/275V安规电容消除"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","接地电阻测试仪（如需测接地极）","黄绿双色BV线","绝缘胶带"],
+                warning: "地线缺失时，设备一旦漏电将直接导致触电死亡！这是最高优先级隐患，必须立即整改！"
+            },
+
+            // ==================== 家用电器 (13-22) ====================
+            {
+                id: 13,
+                category: "appliance",
+                categoryName: "家用电器",
+                icon: "fa-snowflake",
+                title: "空调不制冷/制冷差（系统性诊断）",
+                symptoms: ["出风但不凉，室温不降","外机风扇转但压缩机不启动","内机蒸发器结冰霜","运行电流异常（过小或过大）"],
+                causes: [
+                    "制冷剂（R22/R32/R410A）泄漏，系统缺氟导致低压侧压力过低",
+                    "压缩机启动电容（CBB65）失容（容量下降>20%），导致启动力矩不足",
+                    "四通换向阀串气（制热正常但制冷差，或反之），高低压串通",
+                    "内外机换热器脏堵（灰尘、柳絮覆盖），散热不良导致高压保护",
+                    "电子膨胀阀或毛细管堵塞，节流异常"
+                ],
+                solutions: [
+                    "观察法：内机蒸发器结霜通常为缺氟或堵；外机细管（液管）结霜为缺氟，粗管（气管）结霜为四通阀或内机风机故障",
+                    "压力检测：R22制冷模式低压0.4-0.6MPa，R32约0.8-1.0MPa，R410A约0.8-1.2MPa。压力过低则查漏（肥皂水检漏或电子检漏仪），补焊后抽真空重新充注（按铭牌标注量）",
+                    "电容检测：用万用表电容档测量，偏差>10%需更换同规格电容（注意耐压450V以上）",
+                    "电气检查：测量压缩机三相绕组阻值（应平衡，偏差<10%），对地绝缘>2MΩ",
+                    "清洗保养：清洗内外机翅片（用空调清洗剂或高压水枪，压力<5MPa），确保通风良好"
+                ],
+                difficulty: "hard",
+                tools: ["压力表组（双表头）","万用表","电容表","电子检漏仪","真空泵","制冷剂钢瓶"],
+                warning: "R32制冷剂易燃易爆（燃烧极限13-31%），维修现场严禁明火，必须通风；焊接需用湿布包裹阀门防爆炸"
+            },
+            {
+                id: 14,
+                category: "appliance",
+                categoryName: "家用电器",
+                icon: "fa-tint",
+                title: "洗衣机不进水/不排水/不脱水",
+                symptoms: ["进水阀嗡嗡响但无水进入","洗涤正常但排水超时（E2故障码）","脱水时撞桶剧烈振动","门盖锁死后无法开启"],
+                causes: [
+                    "进水阀滤网堵塞（水垢、杂质），或阀芯卡死；水位传感器气管脱落导致误判",
+                    "排水泵叶轮被硬币、袜子卡住，或牵引器（排水电机）损坏",
+                    "脱水时衣物偏心严重，安全开关（防撞桶）触发；减震杆（吊杆）断裂或老化",
+                    "门开关（安全锁）接触不良，电脑板未收到门关闭信号"
+                ],
+                solutions: [
+                    "进水故障：拧下进水管接头，取出滤网清洗（牙刷刷洗）；听进水阀是否有电磁吸合声，无声则查线圈（阻值约4kΩ）",
+                    "排水故障：打开右下角排污口（ emergency drain ）清理异物；测试排水泵（220V直接加电应运转，阻值150-300Ω）",
+                    "脱水撞桶：调整地脚平衡（对角线同时调）；检查4根减震杆，用手按压应阻尼均匀，无阻尼或卡滞需更换",
+                    "门开关：用万用表测通断，关门时应导通；调整门钩位置或更换门开关总成"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","尖嘴钳","螺丝刀（十字/一字）","扳手"],
+                note: "滚筒洗衣机维修需拆卸前/后/顶板，注意螺丝位置和卡扣；波轮洗衣机需注意离合器拆装"
+            },
+            {
+                id: 15,
+                category: "appliance",
+                categoryName: "家用电器",
+                icon: "fa-fire",
+                title: "电磁炉不加热/报警（E0/E1等代码）",
+                symptoms: ["通电正常，放上锅具无反应，显示E0","加热断断续续，功率不稳","检锅困难，需特定角度才能加热","风扇不转，内部过热"],
+                causes: [
+                    "功率管（IGBT）击穿短路，导致过流保护",
+                    "谐振电容（0.27-0.33μF/1200V）容量衰减或击穿，导致LC振荡异常",
+                    "同步电路检测电阻（240kΩ-820kΩ）变值，CPU误判IGBT过压",
+                    "线盘（加热线圈）开路或插头氧化，或锅底检测热敏电阻开路"
+                ],
+                solutions: [
+                    "IGBT检测：拆下后用万用表二极管档测C-E极，应有压降（0.3V左右），如短路或开路则坏。更换时需连带检查整流桥（D25XB60等）和驱动电路（8050/8550对管）",
+                    "谐振电容：必须用MKPH专用电容，耐压≥1200V，容量偏差<5%。普通CBB电容会过热爆炸",
+                    "同步电路：测量大电阻阻值，尤其注意240kΩ、470kΩ、820kΩ几只，变值需更换精密电阻（1%精度）",
+                    "主板检查：IGBT很脆弱，维修时烙铁必须接地（或拔电源后余热焊接），主板通电禁止拔插线盘插头"
+                ],
+                difficulty: "hard",
+                tools: ["万用表（带二极管档）","电烙铁（接地）","吸锡器"," MKPH电容"],
+                warning: "非专业人士不建议维修电磁炉高压部分，有爆炸风险；断电后300V电容可能存电，需先短接放电"
+            },
+            {
+                id: 16,
+                category: "appliance",
+                categoryName: "家用电器",
+                icon: "fa-tv",
+                title: "液晶电视背光故障（黑屏有伴音）",
+                symptoms: ["开机黑屏，用手电筒斜照屏幕可见图像","背光一亮即灭","屏幕局部发黑（背光条部分损坏）","开机瞬间背光闪一下后熄灭"],
+                causes: [
+                    "LED背光灯条烧毁（LED开路或击穿），通常因散热不良或电流过大",
+                    "恒流板（背光驱动板）故障，输出电压异常（正常约100-200V直流，视灯串数而定）",
+                    "灯条插座接触不良，氧化导致打火",
+                    "电源板12V/24V输出异常，导致恒流板供电不足"
+                ],
+                solutions: [
+                    "黑屏但有图像（手电能照出）：确定背光故障。拆屏需谨慎（玻璃极脆），先拆边框再松屏线，取出导光板后更换LED灯条",
+                    "恒流板测试：测量输出端LED+对LED-电压，正常应有稳定高压。如电压跳动或过低，查恒流IC（如OB3350）及周边电感",
+                    "电源板测试：确保12V/24V稳定（波纹<200mV），如电源带载能力下降需修电源",
+                    "应急维修：如单条灯珠坏，可短接该珠（降低亮度但可用），或整体更换LED灯条（注意色温一致6500K）"
+                ],
+                difficulty: "hard",
+                tools: ["恒流源（测试灯条用）","万用表","拆屏工具（吸盘、撬棒）","无尘布"],
+                warning: "液晶屏极脆，拆卸时压力不均会导致屏幕报废；操作环境需清洁，避免灰尘进入导光板"
+            },
+            {
+                id: 17,
+                category: "appliance",
+                categoryName: "家用电器",
+                icon: "fa-water",
+                title: "电热水器漏电/漏电保护器跳闸",
+                symptoms: ["插上电源漏保立即跳闸","洗澡时麻手","出水带电（电笔测出水口红灯亮）","加热时漏保跳，保温时不跳"],
+                causes: [
+                    "加热管（电热丝）绝缘下降，对地漏电（阻值<2MΩ）",
+                    "内胆腐蚀穿孔，水进入加热管接线端",
+                    "温控器（机械或电子）绝缘击穿，火线碰壳",
+                    "地线缺失或接触不良，导致漏电时保护失效"
+                ],
+                solutions: [
+                    "断电后拔下加热管连线，用兆欧表（摇表）测量加热丝对地（金属外壳）绝缘，应>20MΩ，潮湿环境>2MΩ。如绝缘低则更换加热管",
+                    "检查超温保护器（限温器）是否动作（按下复位按钮），如频繁跳需查是否干烧（水位传感器故障）",
+                    "更换镁棒（通常2-3年），检查内胆水垢，必要时清洗内胆",
+                    "绝对禁止拆除漏保使用！必须确保可靠接地（黄绿线连通），建议安装防电墙+漏保+地线三重防护"
+                ],
+                difficulty: "medium",
+                tools: ["兆欧表（500V）","万用表","加热管专用套筒扳手","新加热管（同功率同尺寸）"],
+                warning: "热水器触电死亡率极高！无地线环境绝对禁止使用！维修前必须确认已断电并放水"
+            },
+
+            // ==================== 配电线路 (18-27) ====================
+            {
+                id: 18,
+                category: "distribution",
+                categoryName: "配电线路",
+                icon: "fa-box",
+                title: "配电箱总闸频繁跳闸（系统性排查）",
+                symptoms: ["不定时跳闸，无明显规律","大功率电器启动时跳（空调、热水器）","漏电保护器（RCBO）按钮弹出","总闸发热，手柄温度明显高于室温"],
+                causes: [
+                    "线路过载：总负载功率超过断路器额定容量（如40A空开带8kW负载，接近临界值）",
+                    "某分路存在漏电或短路，导致总保护动作",
+                    "断路器端子松动，接触电阻大导致发热误动作（热脱扣）",
+                    "三相负载严重不平衡（三相总闸），零线电流过大"
+                ],
+                solutions: [
+                    "负载计算：列出所有用电器功率（空调2kW+热水器3kW+插座2kW+照明1kW=8kW），单相40A空开理论承载8.8kW（40A×220V），但需留裕量，建议63A或分路控制",
+                    "排查法：断开所有分路，逐一合闸并观察，定位故障回路；使用钳形电流表测量各相电流，偏差应<30%",
+                    "热成像检查：用红外测温仪检查空开接线端子，>60℃需紧固（按标准力矩：M6螺丝5-6N·m）",
+                    "更换老化空开：机械寿命通常10000次，电气寿命4000次，老旧空开需更换（推荐A、ABB、施耐德A9系列）"
+                ],
+                difficulty: "hard",
+                tools: ["钳形电流表","红外测温仪","万用表","扭力扳手","新空开（1P/2P/3P）"],
+                warning: "总闸操作影响全屋供电，提前通知用户保存数据；带电操作需戴绝缘手套"
+            },
+            {
+                id: 19,
+                category: "distribution",
+                categoryName: "配电线路",
+                icon: "fa-bolt",
+                title: "线路短路故障精准定位",
+                symptoms: ["合闸瞬间爆响并伴随火花","空开合不上，推上手柄立即跳","导线冒烟或有焦糊味","插座面板烧黑"],
+                causes: [
+                    "火线与零线直接短接（钉钉子贯通、老鼠咬破两线绝缘）",
+                    "插座内部L/N极片接触（铜片变形）",
+                    "电器内部短路（如微波炉高压电容击穿）",
+                    "线路绝缘老化破损，在穿线管或线槽内相碰"
+                ],
+                solutions: [
+                    "万用表检测：断电后测火线对零线阻值，正常应无穷大；如有阻值则短路。如阻值为几十欧，可能为负载未断开，需全拔插头",
+                    "二分法定位：在线路中间（如接线盒）断开，测量前半段和后半段阻值，锁定故障半段，重复直至找到故障点",
+                    "寻线仪法：给线路施加信号，用接收器沿墙探测，信号突然增强处即为短路点（破皮处）",
+                    "修复：找到短路点后，必须更换整段导线（破皮处内部已碳化，简单包扎会复发），禁止直接包胶布"
+                ],
+                difficulty: "hard",
+                tools: ["万用表（蜂鸣档）","寻线仪（线缆追踪器）","兆欧表","绝缘电阻测试仪"],
+                warning: "短路可能引发火灾，发现焦糊味必须立即断电！修复后需用兆欧表复测绝缘（>0.5MΩ）"
+            },
+            {
+                id: 20,
+                category: "distribution",
+                categoryName: "配电线路",
+                icon: "fa-bolt",
+                title: "零线带电/零地电压异常（疑难故障）",
+                symptoms: ["验电笔测零线氖泡发亮","设备金属外壳带电（电压几十至上百伏）","灯光闪烁，电器工作异常","三相设备运行但单相设备烧毁"],
+                causes: [
+                    "零线断线（总零线或分路零线断开，导致电流通过地线或其他路径返回）",
+                    "三相负载严重不平衡，中性点漂移（零线电位升高）",
+                    "零线与地线混接（TN-C-S系统入户后未分开）",
+                    "变压器中性点接地不良，或接地网电阻过大"
+                ],
+                solutions: [
+                    "电压测量：用万用表测零线对地电压，正常应<5V；如>20V则异常。测火线对零线电压（应220V），如偏低则零线有压降",
+                    "逐级检查：从配电箱零线排开始，向负载端逐级测量零线对地电压，电压突变点即为断点",
+                    "检查零线排：紧固所有零线螺丝，检查零线排与地线排是否严格分开（TN-S系统）或仅在总箱连接（TN-C-S）",
+                    "三相平衡调整：用钳形表测三相电流，调整单相负载分配，使三相电流偏差<30%",
+                    "严禁在入户后重复接地零线，严禁用零线做地线使用"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","钳形电流表","接地电阻测试仪"],
+                warning: "零线带电极其危险，可能烧毁单相电器并导致触电！必须立即处理"
+            },
+            {
+                id: 21,
+                category: "distribution",
+                categoryName: "配电线路",
+                icon: "fa-box",
+                title: "三相电缺相/相序错误",
+                symptoms: ["三相电机嗡嗡响不转，电流极大","有的相有电有的无（用验电笔测）","相序保护器动作（电梯、空调压缩机）","电机反转（相序接反）"],
+                causes: [
+                    "上一级熔断器（保险丝）一相熔断，或隔离开关一相接触不良",
+                    "交流接触器触点一相烧蚀（电弧烧坑导致接触不良）",
+                    "断路器内部一相脱扣机构故障",
+                    "相序接反（UVW接成UWV），导致电机反转或保护器动作"
+                ],
+                solutions: [
+                    "电压测量：用万用表测量三相线电压（U-V、V-W、W-U），正常应为380V±10%（342-418V）。如某一相为0V或极低，则缺相",
+                    "逐级检查：总进线→总空开→分路空开→接触器→设备接线端，逐级测量三相电压，定位断点",
+                    "接触器检查：断电后测接触器上下口通断，如有一相不通则触点烧坏，需更换接触器或打磨触点",
+                    "相序校正：使用相序表测量，如逆序则任意调换两相相线（如U-V-W改为V-U-W）即可正转"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","相序表（或相序指示器）","钳形电流表"],
+                warning: "缺相运行10秒即可烧毁三相电机！发现电机异响立即断电，严禁反复试启动"
+            },
+
+            // ==================== 电机控制 (22-31) ====================
+            {
+                id: 22,
+                category: "motor",
+                categoryName: "电机控制",
+                icon: "fa-cog",
+                title: "三相异步电机缺相运行故障",
+                symptoms: ["通电后电机嗡嗡响但不转","转子左右摆动","电流表显示一相电流为零（或极大）","电机迅速发热冒烟，有焦糊味"],
+                causes: [
+                    "电源缺相（熔断器熔断、接触器触点烧坏、断路器故障）",
+                    "电机接线盒内接线松脱（星点断开或角接一相断开）",
+                    "电机绕组烧毁（相间短路或对地短路）",
+                    "负载卡死导致堵转，电流过大烧毁绕组"
+                ],
+                solutions: [
+                    "立即断电！缺相运行超过10秒即可烧毁电机。检查电源：测量三相电压是否平衡（380V±10%）",
+                    "检查控制回路：接触器触点是否一相烧坏（拆下接触器，万用表通断档测三对触点是否都通）",
+                    "检查电机接线盒：打开接线盒，检查6个接线端子是否松动，星点连接片是否烧断",
+                    "测量绕组：用万用表电阻档测三相绕组阻值，应平衡（偏差<5%）；用兆欧表测对地绝缘，应>0.5MΩ",
+                    "如绕组烧毁，需重新绕线或更换电机；如电源问题，修复后需盘车确认灵活方可再次启动"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","兆欧表","钳形电流表","螺丝刀"],
+                warning: "电机启动电流是额定5-7倍，连续启动间隔需>5分钟，防止过热"
+            },
+            {
+                id: 23,
+                category: "motor",
+                categoryName: "电机控制",
+                icon: "fa-sync",
+                title: "电机正反转控制线路故障",
+                symptoms: ["只能单向运转","换向按钮按下后接触器不吸合","两个接触器同时吸合（互锁失效）","正转正常但反转时跳闸"],
+                causes: [
+                    "互锁常闭触点接触不良（氧化或烧蚀），导致另一方向控制回路不通",
+                    "按钮开关损坏（常开触点不通或常闭触点粘连）",
+                    "接触器线圈烧毁（阻值异常或开路）",
+                    "机械互锁卡死或安装不当"
+                ],
+                solutions: [
+                    "电气互锁原理：正转接触器常闭辅助触点串入反转回路，反之亦然，确保两接触器不能同时得电",
+                    "检查互锁触点：用万用表测量接触器辅助触点，未动作时常闭应通，动作后常开应通",
+                    "检查按钮：停止按钮应串联在控制回路首端；正转按钮常开并联自锁触点，常闭（复合按钮）串入反转回路",
+                    "线路走向：L→停止按钮→正转按钮（常开）→反转互锁（常闭）→正转线圈→N",
+                    "严禁带载直接切换正反转！必须先按停止按钮，待电机停转后再反向启动"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","螺丝刀","电工胶布"],
+                note: "双重互锁：按钮也使用复合按钮（常闭互锁），提高可靠性"
+            },
+            {
+                id: 24,
+                category: "motor",
+                categoryName: "电机控制",
+                icon: "fa-star",
+                title: "星三角(Y-△)启动故障",
+                symptoms: ["启动电流仍很大（未降压）","星形转三角形时跳闸","转换后电机异响","时间继电器不动作或动作时间不准"],
+                causes: [
+                    "时间继电器设定时间过短（<10秒），电机未达速就切换",
+                    "星形接触器与三角形接触器切换时序错误（无互锁导致瞬间短路）",
+                    "主回路接线错误（未按U1-W2等对应，导致三角形接法错相）",
+                    "电机六根线标记不清，接线时相序接错"
+                ],
+                solutions: [
+                    "时间设定：设定时间为电机转速达到80%额定转速时间，通常10-30秒（轻载10秒，重载30秒）",
+                    "接线核对：U1接W2，V1接U2，W1接V2（三角形运行）。星形运行时U2/V2/W2短接",
+                    "控制逻辑：启动→星形KM吸合+时间KT延时→KT动作→星形断开→延时0.5秒（防弧）→三角形吸合",
+                    "主回路：三个接触器，KM主接触器（一直吸合）+KM-Y星形+KM-△三角形，互锁确保Y与△不同时吸合"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","钳形表","时间继电器（JS7或电子式）"],
+                note: "星三角启动仅适用于空载或轻载启动，重载需用软启动器或变频器"
+            },
+            {
+                id: 25,
+                category: "motor",
+                categoryName: "电机控制",
+                icon: "fa-microchip",
+                title: "变频器( VFD )故障代码处理",
+                symptoms: ["显示OC(过流)、OU(过压)、OH(过热)、LU(欠压)等","电机抖动或不转","频率上不去，最高只能到20Hz","散热风扇不转"],
+                causes: [
+                    "OC过流：加速时间过短、负载突变、电机堵转、IGBT损坏",
+                    "OU过压：减速时间过短（再生制动能量回馈）、制动电阻开路",
+                    "OH过热：散热风扇损坏、散热片堵塞、环境温度>50℃",
+                    "LU欠压：输入电源缺相、电压过低、整流桥损坏"
+                ],
+                solutions: [
+                    "OC处理：延长加速时间（Pr.07/Pr.08），检查机械负载是否卡死，脱开电机测IGBT（二极管档测P-N端子应有压降）",
+                    "OU处理：延长减速时间，检查制动单元和制动电阻（阻值应符合铭牌，通常几十欧到几百欧）",
+                    "OH处理：清理散热片灰尘，更换风扇（DC24V或AC220V），环境温度高需降额使用或加空调",
+                    "参数复位：有时误调参数导致故障，恢复出厂设置后重新设置电机额定参数（功率、电流、转速）"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","示波器（测PWM波形）","变频器手册"],
+                note: "变频器输出为PWM波，普通万用表测量电压不准，需用真有效值表；断电后直流母线电容可能存电（300-700V），需等待5分钟以上或短接P-N放电"
+            },
+
+            // ==================== PLC与自动化 (26-35) ====================
+            {
+                id: 26,
+                category: "plc",
+                categoryName: "PLC与自动化",
+                icon: "fa-microchip",
+                title: "PLC输入点无响应（DI故障）",
+                symptoms: ["按钮按下但PLC输入指示灯不亮","程序监控对应输入位为0","部分输入点正常，部分无反应","更换按钮后依旧"],
+                causes: [
+                    "输入端子烧蚀（过压或短路导致光电耦合器损坏）",
+                    "输入公共端（COM）接线松脱或电源缺失（NPN/PNP接法错误）",
+                    "传感器供电电压不足（应24VDC，实际<18V）",
+                    "输入滤波时间设置过长，导致快速信号被滤除"
+                ],
+                solutions: [
+                    "电压测量：用万用表测输入端子与COM间电压，按钮按下时应为24V（NPN型）或0V（PNP型），根据PLC型号确认",
+                    "类型匹配：确认传感器是NPN（低电平有效）还是PNP（高电平有效），与PLC输入类型匹配（源型/漏型）",
+                    "强制测试：在编程软件中强制该输入点ON，观察输出是否动作，判断是输入问题还是程序问题",
+                    "更换输入点：如该点损坏，可改接至备用输入点（如X0坏改接X10），并修改程序对应地址"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","PLC编程软件","螺丝刀"],
+                note: "PLC输入阻抗通常3-5kΩ，漏电流<1mA；接近开关需确认常开(NO)或常闭(NC)类型"
+            },
+            {
+                id: 27,
+                category: "plc",
+                categoryName: "PLC与自动化",
+                icon: "fa-microchip",
+                title: "PLC输出点不动作（DO故障）",
+                symptoms: ["程序监控输出位为1但继电器不吸合","输出指示灯亮但外部设备无电","继电器型PLC触点烧蚀粘连","晶体管型PLC无输出电压"],
+                causes: [
+                    "输出继电器触点烧蚀（阻性负载可承受2A，感性负载需加浪涌吸收）",
+                    "保险丝熔断（部分PLC输出端有独立保险）",
+                    "负载短路导致输出保护（晶体管型带过流保护）",
+                    "公共端（COM）接线松脱"
+                ],
+                solutions: [
+                    "继电器型：用万用表通断档测输出端子与COM，程序ON时应导通（<1Ω），OFF时应开路。如烧蚀可外接中间继电器（如MY2NJ）扩展",
+                    "晶体管型：测量输出端子电压（NPN型为0V接通，PNP型为24V接通），确认与负载匹配（晶体管输出不能接交流负载！）",
+                    "保护电路：感性负载（继电器、电磁阀、接触器）必须并联续流二极管（DC）或RC吸收回路（AC），否则反向电动势会击穿输出点",
+                    "更换输出点：如该点损坏，可改接至备用点（如Y0改Y10），修改程序"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","中间继电器（DC24V）","续流二极管（1N4007）"],
+                warning: "晶体管输出过流会立即损坏，且不可修复；继电器型可更换继电器"
+            },
+            {
+                id: 28,
+                category: "plc",
+                categoryName: "PLC与自动化",
+                icon: "fa-network-wired",
+                title: "PLC通讯故障（RS485/以太网）",
+                symptoms: ["通讯指示灯不闪或红灯常亮","间歇性断线，数据时有时无","从站丢站（PROFIBUS/DeviceNet）","Modbus轮询超时"],
+                causes: [
+                    "RS485：AB线接反、终端电阻未加（导致信号反射）、波特率不一致、接地不良",
+                    "以太网：IP地址冲突、网线水晶头松（接触不良）、交换机端口损坏",
+                    "干扰：通讯线与动力线同槽敷设，未做屏蔽",
+                    "终端电阻：RS485总线末端未加120Ω电阻，信号反射导致误码"
+                ],
+                solutions: [
+                    "RS485检查：A-B间电压应为2-6V（空闲），通讯时波动。AB线不能接反，地线（GND）需单端接地",
+                    "终端电阻：在总线物理末端（最远设备）并接120Ω电阻，防止信号反射。可用万用表测AB间电阻（断电后应为120Ω左右）",
+                    "以太网检查：用笔记本ping PLC IP，丢包严重则检查网线（8芯全通）、更换交换机端口",
+                    "屏蔽处理：通讯电缆屏蔽层单端接地（仅在PLC端接地，设备端悬空），避免形成地环流"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","网线测试仪","示波器（看波形畸变）","终端电阻（120Ω）"],
+                note: "RS485最大传输距离1200米（9600bps），超过需加中继器；总线节点数<32（无中继）"
+            },
+            {
+                id: 29,
+                category: "plc",
+                categoryName: "PLC与自动化",
+                icon: "fa-bug",
+                title: "PLC程序丢失/损坏",
+                symptoms: ["PLC ERR灯闪烁","程序报错，无法运行","BF灯亮（总线故障）","上电后所有输出不动作，如同未编程"],
+                causes: [
+                    "锂电池电量耗尽（通常3-5年寿命），程序存储器失电",
+                    "强电磁干扰（电焊机、变频器未做隔离）导致RAM数据错乱",
+                    "程序存储器（EEPROM/Flash）损坏或写入次数耗尽",
+                    "非法操作（带电插拔存储卡、程序下载中断）"
+                ],
+                solutions: [
+                    "电池更换：在PLC通电状态下更换锂电池（如CR2032），断电更换会导致程序丢失。更换后检查电池报警是否消除",
+                    "程序备份：定期将程序备份至EEPROM（如三菱PLC的存储卡），即使电池没电程序也不丢",
+                    "重新下载：使用编程软件（如GX Works2、TIA Portal）重新下载程序，下载前编译检查语法错误",
+                    "写保护：设置程序写保护密码，防止非法修改"
+                ],
+                difficulty: "hard",
+                tools: ["编程软件","编程电缆（USB-SC09或以太网）","新锂电池"],
+                warning: "换电池必须在5分钟内完成且PLC不断电，否则程序丢失！建议先备份程序"
+            },
+
+            // ==================== 变压器与高压 (30-39) ====================
+            {
+                id: 30,
+                category: "transformer",
+                categoryName: "变压器与高压",
+                icon: "fa-broadcast-tower",
+                title: "油浸式变压器油温过高",
+                symptoms: ["温控器显示>95℃并报警","散热器（散热片）温度不均（局部不热）","油位计显示油位下降","变压器声音异常增大"],
+                causes: [
+                    "长期过负荷运行（超过铭牌额定容量），铜损和铁损增加",
+                    "冷却系统故障：风扇电机损坏、潜油泵停转、散热器阀门未打开",
+                    "绕组内部短路或铁芯多点接地，导致涡流损耗增加",
+                    "环境温度高且通风不良（变压器室温度>40℃）"
+                ],
+                solutions: [
+                    "减负荷：立即切除次要负荷，使变压器负载率<80%",
+                    "冷却系统检查：检查风扇是否运转（听声音、测温升），检查潜油泵转向（转向错误油流不上）",
+                    "油色谱分析：取油样做色谱分析（DGA），如乙炔(C2H2)超标说明内部放电，需吊芯检查",
+                    "油位补充：如油位低，需补充同型号变压器油（25#或45#），补油至油位线，检查有无渗漏点",
+                    "红外测温：用红外热像仪检查高低压套管、油箱表面温度分布，找出过热点"
+                ],
+                difficulty: "expert",
+                tools: ["红外热像仪","万用表","油样采集器","油色谱分析仪（送检）"],
+                warning: "需停电并放电后作业！高压危险！10kV变压器需放电5分钟以上，挂接地线后方可作业"
+            },
+            {
+                id: 31,
+                category: "transformer",
+                categoryName: "变压器与高压",
+                icon: "fa-broadcast-tower",
+                title: "高压开关柜拒动故障",
+                symptoms: ["电动合闸不成功，手动可合","分闸线圈得电但不动作","储能电机不转，弹簧未储能","操作机构卡涩，有异物感"],
+                causes: [
+                    "控制回路断线或保险熔断（合闸回路、分闸回路、储能回路）",
+                    "合闸/分闸线圈烧毁（阻值异常或开路）",
+                    "操作机构机械卡涩（润滑不良、零部件变形）",
+                    "SF6断路器气体压力低（闭锁压力以下），电气闭锁"
+                ],
+                solutions: [
+                    "控制回路检查：用万用表测量控制回路电压，合闸时应为额定电压（DC220V或AC220V），如电压低查线径和端子",
+                    "线圈测量：合闸线圈阻值通常为几十到几百欧，如开路或短路则更换",
+                    "机械检查：手动储能操作，检查机构灵活性；检查分合闸弹簧是否疲劳；检查连杆有无变形",
+                    "SF6压力检查：查看压力表，如低于闭锁压力（红色区），需补气（SF6气体）或检漏（用检漏仪）",
+                    "五防检查：检查电磁锁、机械联锁是否正常，防止带负荷合闸"
+                ],
+                difficulty: "expert",
+                tools: ["万用表","绝缘电阻表","SF6检漏仪","高压试验设备"],
+                warning: "高压作业需工作票和监护人！操作前必须确认已断电、验电、挂接地线！"
+            },
+            {
+                id: 32,
+                category: "transformer",
+                categoryName: "变压器与高压",
+                icon: "fa-bolt",
+                title: "避雷器击穿/爆炸",
+                symptoms: ["雷击后接地跳闸","避雷器瓷套破裂或炸裂","泄漏电流表指示异常增大（超过1mA）","避雷器发热（红外测温温度异常）"],
+                causes: [
+                    "雷击过电压超过避雷器额定电压（10kV系统用17kV避雷器）",
+                    "阀片老化（氧化锌阀片长期运行后伏安特性漂移）",
+                    "避雷器受潮（密封不良，雪水渗入）",
+                    "系统暂时过电压（单相接地时非故障相电压升高）"
+                ],
+                solutions: [
+                    "更换：爆炸或击穿后必须更换同型号避雷器（YH5WS-17/50配电型，YH5WZ-17/45电站型）",
+                    "绝缘测试：更换前用兆欧表测新避雷器绝缘（>1000MΩ），用直流参数测试仪测U1mA和泄漏电流",
+                    "接地检查：避雷器接地引下线应短直，接地电阻<10Ω，与主地网可靠连接",
+                    "加装脱离器：在避雷器下端串联热熔式脱离器，故障时自动脱开，防止持续接地"
+                ],
+                difficulty: "hard",
+                tools: ["兆欧表（2500V）","直流高压发生器","接地电阻测试仪","新避雷器"],
+                warning: "10kV以上设备！更换需停电，使用绝缘操作杆，保持安全距离（10kV≥0.7m）"
+            },
+
+            // ==================== 防雷与接地 (33-37) ====================
+            {
+                id: 33,
+                category: "lightning",
+                categoryName: "防雷与接地",
+                icon: "fa-cloud-bolt",
+                title: "防雷器（SPD）失效与更换",
+                symptoms: ["SPD窗口指示变红（劣化指示）","雷击后设备仍损坏，SPD未动作","泄漏电流表指示>1mA（正常<0.5mA）","SPD发热、鼓包"],
+                causes: [
+                    "压敏电阻老化（长期运行后漏电流增大，发热劣化）",
+                    "雷击次数超过SPD额定通流容量（如40kA的SPD经历多次雷击后劣化）",
+                    "暂态过电压（TOV）超过SPD最大持续工作电压（如单相接地时）",
+                    "SPD选型错误（如TT系统用TN系统的SPD，续流无法分断）"
+                ],
+                solutions: [
+                    "更换：窗口变红或发热必须立即更换同型号SPD。第一级（总配电）用Iimp≥12.5kA（10/350μs）或Imax≥60kA（8/20μs）",
+                    "级间配合：第一级与第二级（分配电）间距>10m，或加装退耦电感，实现能量配合",
+                    "后备保护：SPD前端必须串联专用后备保护装置（SCB，如iSCB），防止SPD短路时持续燃烧",
+                    "接地检查：SPD接地线应短直（<0.5m），截面积≥6mm²（铜），与接地排可靠连接"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","钳形漏电流表","螺丝刀","新SPD（同规格）"],
+                note: "SPD需定期检测（每年雷雨季节前），劣化后必须更换，否则失去保护"
+            },
+            {
+                id: 34,
+                category: "lightning",
+                categoryName: "防雷与接地",
+                icon: "fa-mountain",
+                title: "接地电阻超标（>4Ω）处理",
+                symptoms: ["接地电阻测试值>4Ω（规范要求）","设备外壳带电（感应电无法泄放）","雷雨后设备损坏率高","零地电压>10V"],
+                causes: [
+                    "土壤电阻率高（砂石、岩石地层，干燥季节）",
+                    "接地体腐蚀（钢管、角钢锈蚀截面积减小）",
+                    "接地体埋设深度不够（<0.6m），受冻土层影响",
+                    "接地网与主地网未连接，或连接点氧化"
+                ],
+                solutions: [
+                    "换土法：将接地沟内土壤换成粘土或黑土，并加入降阻剂（如膨润土、石墨降阻剂）",
+                    "增加接地极：增加垂直接地极（铜包钢、热镀锌角钢），间距>5m，打到低电阻率层",
+                    "深埋法：使用深井接地极（钻深井20-50m），穿透高阻层到达含水层",
+                    "外引接地：如本地土壤极差，可外引至低阻区（如河边、池塘边）做辅助接地网",
+                    "测量方法：用接地电阻测试仪（如ETCR2000），三极法测量，电流极距>20m，电压极在中间"
+                ],
+                difficulty: "hard",
+                tools: ["接地电阻测试仪","铜包钢接地棒","降阻剂","电钻（深井）"],
+                note: "TN-S系统重复接地<10Ω，独立防雷接地<10Ω，共用接地<4Ω"
+            },
+
+            // ==================== 弱电系统 (38-45) ====================
+            {
+                id: 35,
+                category: "lowvoltage",
+                categoryName: "弱电系统",
+                icon: "fa-wifi",
+                title: "监控摄像头无图像（系统性排查）",
+                symptoms: ["黑屏，无视频信号","图像时有时无（干扰条纹）","夜间红外灯不亮，画面全黑","IP地址冲突，ping不通"],
+                causes: [
+                    "电源故障：电源适配器损坏（12V/2A无输出）、POE交换机供电不足（功率<15.4W）",
+                    "线路故障：网线断芯（水晶头接触不良）、BNC头氧化（同轴电缆）、光缆衰耗大",
+                    "设备故障：摄像头感光元件损坏、红外灯珠烧毁、主板故障",
+                    "配置错误：IP地址冲突、网关设置错误、码流过大导致网络堵塞"
+                ],
+                solutions: [
+                    "电源检查：万用表测电源输出端，应有12VDC（±10%）。如用POE，测网线45/78芯应有48V（802.3af）或54V（802.3at）",
+                    "线路检查：网线测试仪测8芯全通（1-2-3-6为数据，4-5-7-8为POE供电）。如距离>100米需加中继器或换光纤",
+                    "图像测试：短接摄像头视频输出直接接显示器，如有图像则问题在传输线路；如无则摄像头坏",
+                    "网络排查：ping摄像头IP，如丢包严重查网线质量；如不通查IP是否冲突（arp -a查看）"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","网线测试仪","工程宝（视频监控测试仪）","笔记本电脑"],
+                note: "POE供电注意线序：45为正，78为负（或12/36）；网线质量差会导致供电不足"
+            },
+            {
+                id: 36,
+                category: "lowvoltage",
+                categoryName: "弱电系统",
+                icon: "fa-door-open",
+                title: "门禁系统失效（刷卡不开门）",
+                symptoms: ["刷卡无反应，读卡器灯不亮","读卡器响但电锁不吸","出门按钮正常，刷卡不行","管理软件显示离线"],
+                causes: [
+                    "读卡器损坏（线圈断、芯片坏）、读卡器供电不足（12V电压低）",
+                    "电锁供电不足或锁体损坏（磁力锁线圈开路，阻值应为80-100Ω）",
+                    "门磁信号干扰，导致控制器误判门未关",
+                    "韦根线（Wiegand）接反（D0/D1接反）或断线"
+                ],
+                solutions: [
+                    "读卡器检查：测电源端应有12V，刷卡时听是否有'滴'声。如无，更换读卡器",
+                    "电锁检查：测锁电源端，开锁时应为12V。如电压正常但锁不吸，换锁体。如电压低，查电源功率（磁力锁功率通常12W，电流1A）",
+                    "出门按钮短接测试：短接出门按钮，如开门则按钮坏；如不开则查线路",
+                    "韦根线检查：D0/D1数据线不能接反，且需双绞屏蔽，与电源线分开走线"
+                ],
+                difficulty: "easy",
+                tools: ["万用表","门禁专用电源","新读卡器/电锁"],
+                note: "磁力锁安装时注意极性，吸力面需与衔铁对正，间隙<2mm"
+            },
+            {
+                id: 37,
+                category: "lowvoltage",
+                categoryName: "弱电系统",
+                icon: "fa-fire",
+                title: "火灾自动报警系统误报",
+                symptoms: ["无火情时探测器报警","特定时间段频繁误报（如做饭时）","误报后复位又报","多个探测器同时误报"],
+                causes: [
+                    "探测器污染（感烟探测器积尘、感温探测器被涂料覆盖）",
+                    "环境干扰：烹饪油烟、水蒸气、粉尘、昆虫进入探测器",
+                    "线路干扰：信号线与交流动力线同管敷设，电磁干扰",
+                    "探测器底座接触不良，或地址码重复（总线型）"
+                ],
+                solutions: [
+                    "清洁探测器：用吹风机冷风或专用清洁剂清洗感烟室，去除灰尘。感烟探测器建议每2年清洗一次",
+                    "调整位置：离子感烟探测器远离厨房（改感温），光电感烟避开空调出风口（气流影响烟雾进入）",
+                    "线路检查：信号线（RVS双绞线）单独穿管，与动力线间距>30cm",
+                    "编码重置：用编码器（如海湾GST-BMQ-2）重新写入地址码，确保无重复"
+                ],
+                difficulty: "medium",
+                tools: ["万用表","编码器","吹风机","梯子"],
+                warning: "消防系统维修需具备消防设施操作员证，维修后需做功能测试并记录"
+            },
+
+            // ==================== 电动工具 (46-50) ====================
+            {
+                id: 38,
+                category: "tools",
+                categoryName: "电动工具",
+                icon: "fa-tools",
+                title: "电钻/冲击钻不转",
+                symptoms: ["按开关无反应","有'嗡嗡'声但不转","转速慢无力","火花很大（碳刷处）"],
+                causes: [
+                    "电源线折断（手持部位经常弯折处内部断线）",
+                    "开关触点烧蚀（过流后氧化）",
+                    "碳刷磨损到极限（长度<5mm）或碳刷架卡死",
+                    "转子绕组烧毁（开路或短路）",
+                    "齿轮卡死（缺油或异物）"
+                ],
+                solutions: [
+                    "电源线检查：万用表测插头到开关输入端通断，如不通则换电源线（H05RN-F 2×0.75mm²）",
+                    "开关检查：拆开手柄，测开关通断，如接触不良换开关（型号如FA2-10/2B）",
+                    "碳刷更换：打开碳刷盖，取出碳刷，如磨损到刻度线以下则更换（同型号，如CB-106）",
+                    "转子检查：测换向片间电阻，应平衡（偏差<10%）。如开路则转子坏，需更换或重绕"
+                ],
+                difficulty: "easy",
+                tools: ["万用表","螺丝刀","新碳刷","新开关"],
+                warning: "更换碳刷后需磨合（空转10分钟），使碳刷与换向器贴合"
+            },
+            {
+                id: 39,
+                category: "tools",
+                categoryName: "电动工具",
+                icon: "fa-cut",
+                title: "逆变焊机不起弧",
+                symptoms: ["风扇转，无电流输出","有高频火花但无焊接电弧","显示过流或过压","焊接电流不可调"],
+                causes: [
+                    "快恢复整流二极管（如MUR1560）击穿",
+                    "IGBT单管或模块击穿（CE极短路）",
+                    "控制板故障（PWM芯片如UC3845无输出驱动）",
+                    "中频变压器或电抗器开路",
+                    "反馈电路故障（电流互感器坏）"
+                ],
+                solutions: [
+                    "整流桥检查：测输入交流端与输出直流端，应单向导通。如短路则换整流桥",
+                    "IGBT检查：拆下后用万用表二极管档测G-C-E极，应有特定压降。如CE短路则坏，更换同型号（如FF100R12RT4）",
+                    "驱动检查：示波器测驱动波形，应有15V左右的方波。如无则查驱动板和光耦（如PC817）",
+                    "主控板：如继电器不吸合，查24V辅助电源和控制芯片"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","示波器","电烙铁","IGBT模块"],
+                warning: "逆变焊机内有高压（300VDC），断电后电容存电，维修前必须放电（灯泡或电阻）"
+            },
+
+            // ==================== 电梯与特种 (51-55) ====================
+            {
+                id: 40,
+                category: "elevator",
+                categoryName: "电梯与特种",
+                icon: "fa-building",
+                title: "电梯困人故障（平层不准）",
+                symptoms: ["电梯停在非平层位置（轿厢地坎与楼层差>30cm）","平层后不开门","电梯反复开关门不运行","显示'--'或故障代码"],
+                causes: [
+                    "曳引机编码器故障（脉冲丢失，导致位置计算错误）",
+                    "门区感应器（磁开关或光电）位置偏移或损坏",
+                    "钢丝绳打滑（曳引轮槽磨损），导致轿厢实际位置与计算位置不符",
+                    "平层感应器（光电或磁开关）脏污或损坏"
+                ],
+                solutions: [
+                    "编码器检查：检查编码器联轴器是否松动，接线是否屏蔽。重新做磁极定位或编码器零点校正",
+                    "门区检查：调整门区感应器位置（隔磁板插入深度），确保上下门区信号正常",
+                    "曳引轮检查：检查轮槽磨损情况（V型槽磨平需车削或更换），检查钢丝绳张力是否均匀（相差<5%）",
+                    "强行平层：使用检修模式（INS）点动运行至平层区，用三角钥匙开门放人"
+                ],
+                difficulty: "expert",
+                tools: ["电梯专用诊断仪","万用表","塞尺","三角钥匙"],
+                warning: "需持有《特种设备作业人员证》（电梯维修T证）！困人时先安抚乘客，再救援"
+            },
+            {
+                id: 41,
+                category: "elevator",
+                categoryName: "电梯与特种",
+                icon: "fa-building",
+                title: "电梯冲顶/蹲底（超速保护）",
+                symptoms: ["电梯失控冲向顶层或底层","限速器动作，安全钳卡死轿厢","对重缓冲器被压缩","终端限位开关未起作用"],
+                causes: [
+                    "制动器制动力不足（闸瓦磨损、间隙过大、铁芯卡阻）",
+                    "强迫换速开关（强迫减速）损坏或位置不当",
+                    "编码器反馈错误，导致速度曲线失控",
+                    "超载运行且制动器无法制停"
+                ],
+                solutions: [
+                    "制动器调整：调整制动器间隙（单侧0.3-0.5mm），检查闸瓦磨损（厚度<3mm需更换），检查铁芯是否灵活",
+                    "限位检查：检查上下强迫换速、限位、极限开关（应为强迫→限位→极限三级保护），调整撞弓位置",
+                    "曳引能力测试：空载上行和满载下行，检查曳引轮与钢丝绳是否打滑",
+                    "安全钳复位：冲顶后安全钳可能动作，需复位（提起轿厢，松开安全钳楔块）"
+                ],
+                difficulty: "expert",
+                tools: ["塞尺","力矩扳手","万用表","限速器测试仪"],
+                warning: "重大安全隐患！修复后需做型式试验和验收检验！"
+            },
+
+            // ==================== 防爆电气 (56-60) ====================
+            {
+                id: 42,
+                category: "hazardous",
+                categoryName: "防爆电气",
+                icon: "fa-radiation",
+                title: "隔爆型(Ex d)电机接线盒爆炸",
+                symptoms: ["接线盒盖炸开","内部有电弧痕迹","隔爆面有金属熔滴"],
+                causes: [
+                    "接线松动导致火花（隔爆外壳未能承受内部爆炸压力）",
+                    "隔爆间隙超标（>0.2mm for IIB）",
+                    "引入装置（格兰头）未压紧，爆炸时火焰喷出",
+                    "开盖带电操作"
+                ],
+                solutions: [
+                    "更换：爆炸后隔爆面可能受损，需整体更换电机或接线盒",
+                    "隔爆面检查：用塞尺检查隔爆间隙（接合面长度≥25mm，间隙≤0.2mm），如超差则报废",
+                    "紧固：所有螺栓必须上紧（M8螺栓扭矩约15N·m），引入装置密封圈必须压紧（单手不能转动电缆）",
+                    "严禁带电开盖！隔爆外壳打开前必须断电并上锁挂牌"
+                ],
+                difficulty: "expert",
+                tools: ["塞尺","扭力扳手","防爆工具（铜质）"],
+                warning: "化工区防爆，需持有防爆电气作业证！隔爆面禁止划伤！"
+            },
+            {
+                id: 43,
+                category: "hazardous",
+                categoryName: "防爆电气",
+                icon: "fa-radiation",
+                title: "增安型(Ex e)电机tE时间不足",
+                symptoms: ["运行中绕组过热","保护装置在启动时误动作"],
+                causes: [
+                    "转子断条或扫膛，导致电流增大",
+                    "保护装置设定错误（tE时间未按电机铭牌设定）",
+                    "绕组绝缘老化，冷态绝缘<20MΩ",
+                    "频繁启动（tE时间内不能二次启动）"
+                ],
+                solutions: [
+                    "绝缘测试：用兆欧表测绕组对地绝缘，应>20MΩ（冷态）",
+                    "tE时间设定：根据电机铭牌tE值（如5s），在保护继电器上设定，确保堵转时tE时间内切断电源",
+                    "检查转子：电流摆动说明转子断条，需更换转子",
+                    "限制启动：增安型电机tE时间内（如5秒）不能二次启动，否则绕组过热"
+                ],
+                difficulty: "hard",
+                tools: ["兆欧表","钳形电流表","万用表"],
+                note: "增安型依靠外壳防护和限制表面温度，需配合专用保护装置（如ESA）"
+            },
+
+            // ==================== 光伏储能 (61-65) ====================
+            {
+                id: 44,
+                category: "newenergy",
+                categoryName: "光伏储能",
+                icon: "fa-solar-panel",
+                title: "光伏逆变器绝缘阻抗低",
+                symptoms: ["逆变器显示'ISO故障'或'绝缘阻抗低'","无法并网，直流侧断开","雨天或潮湿天气频发"],
+                causes: [
+                    "光伏组件对地绝缘破损（边框接地、背板划伤）",
+                    "直流电缆破皮碰支架（金属支架接地）",
+                    "组件PID效应（电位诱导衰减）导致漏电流增大",
+                    "逆变器检测电路故障"
+                ],
+                solutions: [
+                    "分段排查：将组件串分段（每次断开一半），用兆欧表（1000V档）测正负极对地绝缘，应>1MΩ/kV（即>40MΩ for 1000V系统）",
+                    "检查电缆：检查直流电缆是否被支架压破、被组件边框割伤，特别是扎带勒紧处",
+                    "组件更换：如单块组件绝缘低，更换该组件。检查组件边框接地是否良好（防PID）",
+                    "逆变器复位：如线路绝缘正常仍报警，可能是逆变器检测电路漂移，恢复出厂设置或更换检测板"
+                ],
+                difficulty: "hard",
+                tools: ["兆欧表（1000V）","万用表","直流钳形表"],
+                warning: "光伏直流侧电压可达600-1500V，严禁带电操作！戴绝缘手套，使用绝缘工具"
+            },
+            {
+                id: 45,
+                category: "newenergy",
+                categoryName: "光伏储能",
+                icon: "fa-battery-full",
+                title: "锂电池储能系统热失控预警",
+                symptoms: ["电池仓温度异常升高（>60℃）","单体电池电压异常（过高或过低）","电解液泄漏气味（有机溶剂味）","BMS通讯中断"],
+                causes: [
+                    "电池内部微短路（枝晶生长导致）",
+                    "过充电或过放电导致SEI膜分解",
+                    "环境温度高且散热失效（空调故障）",
+                    " mechanical damage to cells"
+                ],
+                solutions: [
+                    "立即措施：切断充放电回路（断开直流接触器），启动消防系统（七氟丙烷或全氟己酮），人员撤离",
+                    "降温：如未明火，可尝试用大量水冷却（锂电池火灾可用水，但需防止触电）",
+                    "隔离：将故障模组移出，放入沙箱或防爆桶",
+                    "禁止：热失控过程中严禁直接用手触碰电池，可能喷出高温气体和电解液"
+                ],
+                difficulty: "emergency",
+                tools: ["红外热像仪","绝缘手套","消防器材"],
+                warning: "可能爆炸！人员立即撤离至上风向！通知消防队！"
+            },
+
+            // ==================== 数据中心 (66-70) ====================
+            {
+                id: 46,
+                category: "datacenter",
+                categoryName: "数据中心",
+                icon: "fa-server",
+                title: "精密空调压缩机高压保护",
+                symptoms: ["高压报警（冷凝压力>2.5MPa）","压缩机停转，风机转","室外机散热片烫手","制冷效果差"],
+                causes: [
+                    "室外冷凝器脏堵（柳絮、灰尘覆盖）",
+                    "室外风机不转（电容坏、电机烧）",
+                    "制冷剂充注过多（高压过高，低压也高）",
+                    "系统内有空气（不凝性气体）"
+                ],
+                solutions: [
+                    "清洗：用高压水枪（压力<5MPa）或软毛刷清洗冷凝器翅片，确保通风顺畅",
+                    "风机检查：测风机电容（CBB65）容量，测电机绕组阻值。如坏则更换",
+                    "放氟：如充注过多，从高压侧缓慢放氟至额定压力（R22高压1.5-1.8MPa）",
+                    "抽真空：如系统有空气，需回收制冷剂，抽真空（<-0.1MPa），重新充注"
+                ],
+                difficulty: "hard",
+                tools: ["压力表组","高压清洗机","万用表"],
+                warning: "高压侧压力高，操作需小心。R410A高压可达4MPa，需专用工具"
+            },
+            {
+                id: 47,
+                category: "datacenter",
+                categoryName: "数据中心",
+                icon: "fa-server",
+                title: "UPS并机系统均流不良",
+                symptoms: ["两台UPS负载不均（一台80%，一台20%）","其中一台频繁转旁路","并机线故障报警"],
+                causes: [
+                    "并机线（CAN或并机板）通讯中断",
+                    "两台UPS输出电压相位或幅值不一致",
+                    "并机参数设置错误（主从设置冲突）",
+                    "单机输出功率因数不同"
+                ],
+                solutions: [
+                    "检查并机线：确保并机线连接可靠（双绞屏蔽线），无断线，屏蔽层单端接地",
+                    "电压校准：用万用表交流档测两台UPS输出电压，偏差应<1V，相位偏差<1度",
+                    "参数设置：设置一台为主机（Master），其他为从机（Slave），确保并机逻辑一致",
+                    "均流测试：逐步增加负载，观察电流分配，如偏差>10%需调整均流参数"
+                ],
+                difficulty: "expert",
+                tools: ["万用表","示波器（看相位）","UPS监控软件"],
+                note: "并机系统需同型号同容量UPS，且输出阻抗匹配"
+            },
+
+            // ==================== 舞台影视 (71-75) ====================
+            {
+                id: 48,
+                category: "stage",
+                categoryName: "舞台影视",
+                icon: "fa-lightbulb",
+                title: "电脑灯（光束灯）失控",
+                symptoms: ["灯具不受控，乱走","颜色盘/图案盘卡死","灯泡不亮或闪烁","风机噪音大"],
+                causes: [
+                    "DMX信号线接触不良（卡侬头氧化）",
+                    "步进电机驱动芯片损坏（颜色/图案盘）",
+                    "灯泡寿命到期（金属卤化物灯）或触发器坏",
+                    "风机轴承缺油，导致散热不足，热保护"
+                ],
+                solutions: [
+                    "信号检查：用DMX测试仪检查信号，确保信号强度>0.2V。检查卡侬头1地2负3正是否接反",
+                    "地址码检查：确保灯具地址码与控台对应，无冲突",
+                    "灯泡更换：冷却后更换同型号灯泡（如Philips MSR 575），注意触发器匹配",
+                    "机械部分：清洁颜色片轨道，加润滑脂；检查皮带是否松弛"
+                ],
+                difficulty: "medium",
+                tools: ["DMX测试仪","万用表","螺丝刀"],
+                warning: "灯泡高温高压（>1000℃），更换需冷却20分钟以上，戴手套"
+            },
+
+            // ==================== 医疗设备 (76-80) ====================
+            {
+                id: 49,
+                category: "medical",
+                categoryName: "医疗设备",
+                icon: "fa-heartbeat",
+                title: "X光机曝光失效",
+                symptoms: ["按下手闸无反应","kV表不上升","mA表无指示","控制台报错（如kV未就绪）"],
+                causes: [
+                    "手闸线断（经常弯折处）",
+                    "高压发生器故障（倍压整流二极管击穿）",
+                    "球管灯丝开路（老化或震动断裂）",
+                    "旋转阳极不转（轴承卡死或定子线圈坏）"
+                ],
+                solutions: [
+                    "手闸检查：万用表测手闸两线通断，按下应导通。如线断需更换高压手闸线",
+                    "高压检查：如kV表不动，查高压发生器保险、接触器。用高压棒测输出（危险！）",
+                    "球管检查：测灯丝阻值（小焦点约1-2Ω，大焦点约3-5Ω），如开路则球管报废",
+                    "旋转阳极：曝光时听是否有旋转声，无声音则查定子线圈（阻值约100-200Ω）"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","高压测试棒","示波器"],
+                warning: "高压危险（几十kV）！非专业人员严禁维修！有X射线辐射！"
+            },
+            {
+                id: 50,
+                category: "medical",
+                categoryName: "医疗设备",
+                icon: "fa-heartbeat",
+                title: "核磁共振(MRI)失超（Quench）",
+                symptoms: ["液氦大量沸腾，白烟从失超管喷出","磁场强度急剧下降（1.5T→0T）","磁体压力过高报警","氦气压缩机停转"],
+                causes: [
+                    "超导线圈局部过热（电阻突然增大）",
+                    "液氦液位过低（<30%），部分线圈失超",
+                    "磁体真空破坏（绝热层泄漏）",
+                    "失超保护系统误动作（ heaters误触发）"
+                ],
+                solutions: [
+                    "立即疏散！失超会导致大量氦气喷出，造成缺氧（氦气比空气重，聚集在地面），人员立即撤离至上风向",
+                    "关闭失超阀（如有），打开通风系统（排风量>20次/小时）",
+                    "不要试图阻止失超！这是保护机制，强行阻止可能导致爆炸",
+                    "待完全失超（24小时后），联系厂家重新抽真空、注液氦、励磁（成本极高）"
+                ],
+                difficulty: "emergency",
+                tools: ["氧气检测仪","通风设备"],
+                warning: "极度危险！立即撤离所有人员！通知消防和医院管理部门！"
+            },
+
+            // ==================== CNC机床 (81-85) ====================
+            {
+                id: 51,
+                category: "cnc",
+                categoryName: "CNC机床",
+                icon: "fa-cut",
+                title: "CNC主轴不转（变频器报警）",
+                symptoms: ["变频器显示OC、OL等报警","主轴有嗡嗡声但不转","转速不稳，时快时慢","编码器反馈错误"],
+                causes: [
+                    "变频器输出缺相（模块坏）",
+                    "主轴电机轴承卡死",
+                    "编码器线断或屏蔽不良",
+                    "参数丢失（如电机极数、额定转速设定错误）"
+                ],
+                solutions: [
+                    "测量三相电压：变频器输出U-V-W应平衡（380V），如缺相则换变频器或模块",
+                    "脱开负载：将电机与主轴脱开，手动盘电机，如卡死则换轴承",
+                    "编码器检查：检查编码器线屏蔽层接地，用示波器看A/B相波形（应正交方波）",
+                    "参数重设：重设电机极对数、额定电流、最高转速等参数"
+                ],
+                difficulty: "hard",
+                tools: ["万用表","示波器","扳手"],
+                warning: "主轴高速旋转，维修前必须确保停止并锁定！"
+            },
+
+            // ==================== 纺织机械 (86-90) ====================
+            {
+                id: 52,
+                category: "textile",
+                categoryName: "纺织机械",
+                icon: "fa-tshirt",
+                title: "细纱机变频器跳闸（断头多）",
+                symptoms: ["启动时变频器过流跳闸","某锭位速度不稳","整机振动大"],
+                causes: [
+                    "纱线绕电机轴（清洁不良）",
+                    "电机轴承缺油卡死",
+                    "皮带轮松动导致负载突变",
+                    "变频器参数不当（加速过快）"
+                ],
+                solutions: [
+                    "清理绕线：每天清理电机散热片和轴上的回丝",
+                    "检查轴承：听轴承声音，有异响则更换并加黄油",
+                    "调整参数：延长加速时间（从0.5s调至2s），降低启动电流",
+                    "检查机械：检查锭带张力，检查齿轮箱油位"
+                ],
+                difficulty: "easy",
+                tools: ["螺丝刀","万用表"],
+                note: "纺织厂环境差（棉絮多），需定期清理电气柜滤网"
+            },
+
+            // ==================== 起重设备 (91-95) ====================
+            {
+                id: 53,
+                category: "crane",
+                categoryName: "起重设备",
+                icon: "fa-truck-loading",
+                title: "行车大车啃轨（电机不同步）",
+                symptoms: ["轨道侧面磨损严重","车身扭动","运行时异响","电机电流偏差大"],
+                causes: [
+                    "两台电机转速不一致（变频器参数不同或机械阻力不同）",
+                    "制动器打开不一致（一边先开一边后开）",
+                    "车轮安装不正（水平偏斜或垂直偏斜）",
+                    "轨道安装超差（跨度不等、标高不一）"
+                ],
+                solutions: [
+                    "同步调整：检查两台变频器参数（V/f曲线、转矩补偿）是否一致，用编码器反馈实现闭环同步",
+                    "制动器调整：调整两侧制动器间隙（0.5-1mm），确保同时打开",
+                    "车轮调整：用水平仪和钢尺检查车轮水平偏斜（应<1/1000），调整定位键",
+                    "轨道检查：检查轨道跨度（偏差<5mm），接头间隙（1-2mm），用压板调整"
+                ],
+                difficulty: "hard",
+                tools: ["水平仪","钢尺","卡尺","力矩扳手"],
+                warning: "高空作业，系安全带！检修时挂警示牌，防止误操作"
+            },
+
+            // ==================== 焊接设备 (96-100) ====================
+            {
+                id: 54,
+                category: "welding",
+                categoryName:"焊接设备",
+                icon:"fa-fire",
+                title:"CO2焊机送丝不稳",
+                symptoms:["送丝速度时快时慢","电弧时断时续","焊丝在导电嘴前堆积"],
+                causes:["送丝轮磨损（V型槽磨平）","压紧力不足或过大","焊丝生锈或有油污","导电嘴孔径大（磨损）"],
+                solutions:["换送丝轮：根据焊丝直径选槽型（0.8/1.0/1.2）","调压力：以焊丝不打滑为准，压痕深度<0.2mm","清理焊丝：用砂纸除锈，检查送丝管是否通畅","换导电嘴：孔径比焊丝大0.1-0.2mm，如1.0焊丝用1.2嘴"],
+                difficulty:"easy",
+                tools:["扳手","新送丝轮","导电嘴"],
+                note:"送丝软管长度<5m，过长阻力大；定期清理软管内壁"
             }
+        ];
 
-            const rec = new SpeechRecognition();
-            rec.continuous = true;
-            rec.interimResults = true;
-            rec.lang = 'zh-CN';
+        // 状态管理
+        let currentView = 'grid';
+        let currentCategory = 'all';
+        let currentDifficulty = 'all';
+        let currentPage = 1;
+        const itemsPerPage = 12;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderContent();
+            document.getElementById('totalCount').textContent = repairDatabase.length;
             
-            rec.onstart = () => {
-                isListening = true;
-                updateStatus(true);
-                document.getElementById('voiceVisualizer').classList.add('active');
-                document.getElementById('modeBadge').classList.add('show');
-                showToast('🎤 开始监听您的声音...');
-            };
-
-            rec.onend = () => {
-                isListening = false;
-                updateStatus(false);
-                document.getElementById('voiceVisualizer').classList.remove('active');
-                document.getElementById('modeBadge').classList.remove('show');
-                
-                // 如果仍在声控模式，自动重启
-                if (voiceControlEnabled) {
-                    setTimeout(() => {
-                        if (voiceControlEnabled) startRecognition();
-                    }, 500);
-                }
-            };
-
-            rec.onresult = (event) => {
-                handleSpeechResult(event);
-            };
-
-            rec.onerror = (event) => {
-                console.error('语音识别错误:', event.error);
-                if (event.error === 'not-allowed') {
-                    showToast('请允许麦克风权限');
-                    voiceControlEnabled = false;
-                    updateVoiceBtn();
-                }
-            };
-
-            return rec;
-        }
-
-        // 处理语音识别结果
-        function handleSpeechResult(event) {
-            const results = event.results;
-            const lastResult = results[results.length - 1];
-            const transcript = lastResult[0].transcript.toLowerCase().trim();
-            
-            // 可视化效果
-            visualizeVoice();
-            
-            // 查找匹配的行
-            findAndScrollToMatch(transcript);
-        }
-
-        // 查找匹配文本并滚动
-        function findAndScrollToMatch(text) {
-            const now = Date.now();
-            let bestMatch = -1;
-            let maxScore = 0;
-
-            // 在当前位置前后范围内搜索
-            const searchRange = 5;
-            const start = Math.max(0, currentLine - searchRange);
-            const end = Math.min(scriptLines.length, currentLine + searchRange + 3);
-
-            for (let i = start; i < end; i++) {
-                const lineText = scriptLines[i].toLowerCase();
-                const score = calculateMatchScore(text, lineText);
-                
-                if (score > maxScore && score > 0.3) {
-                    maxScore = score;
-                    bestMatch = i;
-                }
-            }
-
-            if (bestMatch !== -1 && bestMatch !== currentLine) {
-                // 防止抖动：连续匹配才跳转
-                if (bestMatch === currentLine + 1) {
-                    consecutiveMatches++;
-                    if (consecutiveMatches >= 1) {
-                        scrollToLine(bestMatch);
-                        consecutiveMatches = 0;
-                    }
-                } else {
-                    consecutiveMatches = 0;
-                    scrollToLine(bestMatch);
-                }
-                lastMatchTime = now;
-            }
-        }
-
-        // 计算匹配分数（模糊匹配）
-        function calculateMatchScore(source, target) {
-            // 简化处理：包含关系或相似度
-            if (target.includes(source) || source.includes(target)) {
-                return 1.0;
-            }
-            
-            // 计算词语重叠度
-            const sourceWords = source.split(/[\s,，。！？.!?]+/).filter(w => w.length > 1);
-            const targetWords = target.split(/[\s,，。！？.!?]+/).filter(w => w.length > 1);
-            
-            if (sourceWords.length === 0 || targetWords.length === 0) return 0;
-            
-            let matchCount = 0;
-            sourceWords.forEach(word => {
-                if (targetWords.some(tw => tw.includes(word) || word.includes(tw))) {
-                    matchCount++;
-                }
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                filterContent(e.target.value.toLowerCase());
             });
-            
-            return matchCount / Math.max(sourceWords.length, targetWords.length);
+        });
+
+        function renderCategories() {
+            const categories = [
+                {id: 'all', name: '全部案例', icon: 'fa-th-large'},
+                {id: 'lighting', name: '照明电路', icon: 'fa-lightbulb'},
+                {id: 'outlet', name: '插座开关', icon: 'fa-plug'},
+                {id: 'appliance', name: '家用电器', icon: 'fa-tv'},
+                {id: 'distribution', name: '配电线路', icon: 'fa-box'},
+                {id: 'motor', name: '电机控制', icon: 'fa-cog'},
+                {id: 'plc', name: 'PLC与自动化', icon: 'fa-microchip'},
+                {id: 'transformer', name: '变压器与高压', icon: 'fa-broadcast-tower'},
+                {id: 'lightning', name: '防雷与接地', icon: 'fa-cloud-bolt'},
+                {id: 'lowvoltage', name: '弱电系统', icon: 'fa-wifi'},
+                {id: 'tools', name: '电动工具', icon: 'fa-tools'},
+                {id: 'elevator', name: '电梯与特种', icon: 'fa-building'},
+                {id: 'hazardous', name: '防爆电气', icon: 'fa-radiation'},
+                {id: 'newenergy', name: '光伏储能', icon: 'fa-solar-panel'},
+                {id: 'datacenter', name: '数据中心', icon: 'fa-server'},
+                {id: 'stage', name: '舞台影视', icon: 'fa-lightbulb'},
+                {id: 'medical', name: '医疗设备', icon: 'fa-heartbeat'},
+                {id: 'cnc', name: 'CNC机床', icon: 'fa-cut'},
+                {id: 'textile', name: '纺织机械', icon: 'fa-tshirt'},
+                {id: 'crane', name: '起重设备', icon: 'fa-truck-loading'},
+                {id: 'welding', name: '焊接设备', icon: 'fa-fire'}
+            ];
+
+            const nav = document.getElementById('categoryNav');
+            nav.innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat.id}')" 
+                        class="w-full text-left px-4 py-3 rounded-lg flex items-center justify-between transition-all hover:bg-slate-100 ${currentCategory === cat.id ? 'category-active font-semibold' : 'text-slate-600'}">
+                    <div class="flex items-center gap-3">
+                        <i class="fas ${cat.icon} w-5 text-center"></i>
+                        <span>${cat.name}</span>
+                    </div>
+                    ${cat.id === 'all' ? `<span class="text-xs bg-slate-200 px-2 py-1 rounded-full">${repairDatabase.length}</span>` : ''}
+                </button>
+            `).join('');
         }
 
-        // 滚动到指定行
-        function scrollToLine(index) {
-            if (index < 0 || index >= scriptLines.length) return;
+        function setCategory(catId) {
+            currentCategory = catId;
+            currentPage = 1;
+            renderCategories();
             
-            currentLine = index;
-            const lines = document.querySelectorAll('.text-line');
+            const catNames = {
+                'all': '全库检索', 'lighting': '照明电路', 'outlet': '插座开关',
+                'appliance': '家用电器', 'distribution': '配电线路', 'motor': '电机控制',
+                'plc': 'PLC与自动化', 'transformer': '变压器与高压', 'lightning': '防雷与接地',
+                'lowvoltage': '弱电系统', 'tools': '电动工具', 'elevator': '电梯与特种',
+                'hazardous': '防爆电气', 'newenergy': '光伏储能', 'datacenter': '数据中心',
+                'stage': '舞台影视', 'medical': '医疗设备', 'cnc': 'CNC机床',
+                'textile': '纺织机械', 'crane': '起重设备', 'welding': '焊接设备'
+            };
             
-            lines.forEach((line, i) => {
-                line.classList.remove('active', 'passed');
-                if (i < index) {
-                    line.classList.add('passed');
-                } else if (i === index) {
-                    line.classList.add('active');
-                }
-            });
-
-            // 计算滚动位置（将当前行置于屏幕中间）
-            const displayHeight = document.getElementById('textDisplay').clientHeight;
-            const lineHeight = lines[0]?.offsetHeight || 60;
-            const offset = displayHeight / 2 - lineHeight / 2 - (index * lineHeight) - 20;
+            document.getElementById('currentCategory').innerHTML = `
+                <span class="w-1.5 h-6 bg-blue-600 rounded-full"></span>
+                ${catNames[catId] || '故障案例'}
+            `;
             
-            document.getElementById('textContent').style.transform = `translateY(${offset}px)`;
-            
-            // 更新进度条
-            const progress = ((index + 1) / scriptLines.length) * 100;
-            document.getElementById('progressBar').style.width = `${progress}%`;
+            renderContent();
         }
 
-        // 开始提词器
-        function startTeleprompter() {
-            const input = document.getElementById('scriptInput').value.trim();
-            if (!input) {
-                showToast('请先输入脚本内容');
+        function filterByDifficulty() {
+            currentDifficulty = document.getElementById('difficultyFilter').value;
+            currentPage = 1;
+            renderContent();
+        }
+
+        function renderContent() {
+            const container = document.getElementById('contentArea');
+            let filtered = repairDatabase;
+            
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(item => item.category === currentCategory);
+            }
+            
+            if (currentDifficulty !== 'all') {
+                filtered = filtered.filter(item => item.difficulty === currentDifficulty);
+            }
+            
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            if (searchValue) {
+                filtered = filtered.filter(item => 
+                    `${item.title} ${item.symptoms.join(' ')} ${item.causes.join(' ')}`.toLowerCase().includes(searchValue)
+                );
+            }
+
+            if (filtered.length === 0) {
+                document.getElementById('emptyState').classList.remove('hidden');
+                container.innerHTML = '';
+                document.getElementById('pagination').innerHTML = '';
                 return;
             }
 
-            // 解析脚本
-            scriptLines = input.split(/[\n\r]+/).filter(line => line.trim());
-            if (scriptLines.length === 0) {
-                showToast('脚本内容不能为空');
-                return;
-            }
-
-            // 渲染文本
-            renderText();
+            document.getElementById('emptyState').classList.add('hidden');
             
-            // 切换界面
-            document.getElementById('startScreen').classList.add('hidden');
-            document.getElementById('teleprompter').classList.add('active');
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            const start = (currentPage - 1) * itemsPerPage;
+            const paginatedItems = filtered.slice(start, start + itemsPerPage);
             
-            // 初始化语音识别
-            recognition = initSpeechRecognition();
+            container.className = currentView === 'grid' 
+                ? 'grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3'
+                : 'flex flex-col gap-3';
+
+            container.innerHTML = paginatedItems.map(item => createCard(item)).join('');
             
-            // 默认开启声控
-            setTimeout(() => {
-                if (recognition) toggleVoiceControl();
-            }, 500);
-
-            // 滚动到第一行
-            setTimeout(() => scrollToLine(0), 100);
+            renderPagination(totalPages);
         }
 
-        // 渲染文本
-        function renderText() {
-            const content = document.getElementById('textContent');
-            content.innerHTML = scriptLines.map((line, index) => 
-                `<div class="text-line" data-index="${index}">${escapeHtml(line)}</div>`
-            ).join('');
-        }
-
-        // 转义HTML
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // 切换声控
-        function toggleVoiceControl() {
-            if (!recognition) {
-                showToast('您的设备不支持语音识别');
-                return;
-            }
-
-            voiceControlEnabled = !voiceControlEnabled;
-            updateVoiceBtn();
-
-            if (voiceControlEnabled) {
-                startRecognition();
-            } else {
-                stopRecognition();
-                showToast('已切换到手动模式');
-            }
-        }
-
-        // 更新声控按钮状态
-        function updateVoiceBtn() {
-            const btn = document.getElementById('voiceBtn');
-            if (voiceControlEnabled) {
-                btn.classList.add('active');
-                btn.style.background = '#00d4ff';
-            } else {
-                btn.classList.remove('active');
-                btn.style.background = '';
-            }
-        }
-
-        // 开始识别
-        function startRecognition() {
-            if (!recognition || isListening) return;
-            try {
-                recognition.start();
-            } catch (e) {
-                console.error('启动识别失败:', e);
-            }
-        }
-
-        // 停止识别
-        function stopRecognition() {
-            if (!recognition || !isListening) return;
-            try {
-                recognition.stop();
-            } catch (e) {
-                console.error('停止识别失败:', e);
-            }
-        }
-
-        // 更新状态指示器
-        function updateStatus(listening) {
-            const dot = document.getElementById('statusDot');
-            const text = document.getElementById('statusText');
-            if (listening) {
-                dot.classList.add('listening');
-                text.textContent = '聆听中';
-            } else {
-                dot.classList.remove('listening');
-                text.textContent = voiceControlEnabled ? '连接中...' : '就绪';
-            }
-        }
-
-        // 语音可视化动画
-        function visualizeVoice() {
-            const bars = document.querySelectorAll('.voice-bar');
-            bars.forEach(bar => {
-                const height = Math.random() * 30 + 5;
-                bar.style.height = `${height}px`;
-            });
-        }
-
-        // 手动滚动
-        function manualScroll(direction) {
-            const newLine = currentLine + direction;
-            if (newLine >= 0 && newLine < scriptLines.length) {
-                scrollToLine(newLine);
-            }
-        }
-
-        // 切换控制栏显示
-        function toggleControls() {
-            const bar = document.getElementById('controlBar');
-            bar.classList.toggle('hidden');
-        }
-
-        // 切换设置面板
-        function toggleSettings() {
-            const panel = document.getElementById('settingsPanel');
-            panel.classList.toggle('open');
-        }
-
-        // 更新速度
-        function updateSpeed() {
-            scrollSpeed = parseInt(document.getElementById('speedSlider').value);
-        }
-
-        // 更新灵敏度
-        function updateSensitivity() {
-            sensitivity = parseInt(document.getElementById('sensitivitySlider').value);
-            document.getElementById('sensitivityValue').textContent = sensitivity;
-        }
-
-        // 设置字体大小
-        function setFontSize(size) {
-            fontSize = size;
-            const lines = document.querySelectorAll('.text-line');
-            const sizes = {
-                small: { normal: '20px', active: '24px' },
-                medium: { normal: '28px', active: '32px' },
-                large: { normal: '36px', active: '42px' }
+        function createCard(item) {
+            const difficultyConfig = {
+                'easy': {class: 'tag-easy', text: '简单'},
+                'medium': {class: 'tag-medium', text: '中等'},
+                'hard': {class: 'tag-hard', text: '困难'},
+                'expert': {class: 'tag-expert', text: '专家'},
+                'emergency': {class: 'tag-emergency', text: '紧急'}
             };
-            
-            lines.forEach(line => {
-                line.style.fontSize = sizes[size].normal;
-                if (line.classList.contains('active')) {
-                    line.style.fontSize = sizes[size].active;
-                }
-            });
+            const diff = difficultyConfig[item.difficulty];
 
-            // 更新按钮状态
-            document.querySelectorAll('.size-btn').forEach(btn => {
-                btn.classList.remove('active');
-                if (btn.textContent === (size === 'small' ? '小' : size === 'medium' ? '中' : '大')) {
-                    btn.classList.add('active');
-                }
-            });
-
-            // 重新定位当前行
-            scrollToLine(currentLine);
-        }
-
-        // 设置主题
-        function setTheme(theme) {
-            const display = document.getElementById('textDisplay');
-            const lines = document.querySelectorAll('.text-line');
-            
-            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-
-            if (theme === 'white') {
-                display.style.background = '#fff';
-                lines.forEach(line => {
-                    line.style.color = 'rgba(0,0,0,0.4)';
-                    if (line.classList.contains('active')) {
-                        line.style.color = '#000';
-                        line.style.textShadow = 'none';
-                    }
-                });
-            } else if (theme === 'black') {
-                display.style.background = '#000';
-                lines.forEach(line => {
-                    line.style.color = 'rgba(255,255,255,0.4)';
-                    if (line.classList.contains('active')) {
-                        line.style.color = '#00ff88';
-                        line.style.textShadow = '0 0 20px rgba(0,255,136,0.3)';
-                    }
-                });
-            } else if (theme === 'green') {
-                display.style.background = '#001a00';
-                lines.forEach(line => {
-                    line.style.color = 'rgba(0,255,0,0.3)';
-                    if (line.classList.contains('active')) {
-                        line.style.color = '#00ff00';
-                        line.style.textShadow = '0 0 10px rgba(0,255,0,0.5)';
-                    }
-                });
+            if (currentView === 'grid') {
+                return `
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden card-hover cursor-pointer group" onclick="openDetail(${item.id})">
+                        <div class="p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                                    <i class="fas ${item.icon} text-xs"></i>${item.categoryName}
+                                </span>
+                                <span class="px-2 py-1 rounded text-xs font-bold ${diff.class}">${diff.text}</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2">${item.title}</h3>
+                        </div>
+                        <div class="p-5">
+                            <div class="mb-3">
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">关键症状</p>
+                                <div class="flex flex-wrap gap-1">
+                                    ${item.symptoms.slice(0,2).map(s => `<span class="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded">${s}</span>`).join('')}
+                                    ${item.symptoms.length > 2 ? `<span class="px-2 py-1 bg-slate-100 text-slate-500 text-xs rounded">+${item.symptoms.length-2}</span>` : ''}
+                                </div>
+                            </div>
+                            ${item.warning ? `<div class="text-xs text-red-600 bg-red-50 p-2 rounded border border-red-100"><i class="fas fa-exclamation-circle mr-1"></i>安全警示</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow" onclick="openDetail(${item.id})">
+                        <div class="w-12 h-12 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                            <i class="fas ${item.icon} text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 class="font-bold text-slate-800 truncate">${item.title}</h3>
+                                <span class="px-2 py-0.5 rounded text-xs text-white ${diff.class}">${diff.text}</span>
+                            </div>
+                            <p class="text-sm text-slate-500 truncate">${item.symptoms.join('、')}</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-slate-300"></i>
+                    </div>
+                `;
             }
         }
 
-        // 退出提词器
-        function exitTeleprompter() {
-            if (confirm('确定要退出吗？')) {
-                stopRecognition();
-                voiceControlEnabled = false;
-                document.getElementById('teleprompter').classList.remove('active');
-                document.getElementById('startScreen').classList.remove('hidden');
-                document.getElementById('settingsPanel').classList.remove('open');
+        function renderPagination(totalPages) {
+            const container = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
             }
-        }
-
-        // 加载示例
-        function loadDemo() {
-            const demoText = `大家好，欢迎来到今天的演讲。
-
-今天我要分享的主题是人工智能与未来生活。
-
-人工智能正在深刻改变我们的世界。
-从智能手机到自动驾驶，从医疗诊断到教育个性化。
-
-首先，让我们看看 AI 在医疗领域的应用。
-AI 可以帮助医生更准确地诊断疾病，提高治疗效率。
-
-其次，在教育方面，个性化学习正在成为现实。
-每个学生都可以获得量身定制的学习计划。
-
-最后，我想说的是，技术本身并不是目的。
-我们的目标是让技术服务于人，创造更美好的生活。
-
-谢谢大家！`;
-            document.getElementById('scriptInput').value = demoText;
-        }
-
-        // 显示提示
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        // 键盘控制（桌面端）
-        document.addEventListener('keydown', (e) => {
-            if (!document.getElementById('teleprompter').classList.contains('active')) return;
             
-            if (e.key === 'ArrowDown' || e.key === ' ') {
-                e.preventDefault();
-                manualScroll(1);
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                manualScroll(-1);
-            } else if (e.key === 'Escape') {
-                toggleSettings();
-            }
-        });
-
-        // 触摸滑动支持
-        let touchStartY = 0;
-        document.getElementById('textDisplay').addEventListener('touchstart', (e) => {
-            touchStartY = e.touches[0].clientY;
-        });
-
-        document.getElementById('textDisplay').addEventListener('touchend', (e) => {
-            const touchEndY = e.changedTouches[0].clientY;
-            const diff = touchStartY - touchEndY;
-            if (Math.abs(diff) > 50) {
-                if (diff > 0) {
-                    manualScroll(1);
-                } else {
-                    manualScroll(-1);
+            let html = `<button onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''} class="px-3 py-1 rounded border ${currentPage===1?'bg-slate-100 text-slate-400':'bg-white hover:bg-slate-50'}"><</button>`;
+            
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage-1 && i <= currentPage+1)) {
+                    html += `<button onclick="changePage(${i})" class="px-3 py-1 rounded border ${i===currentPage?'bg-blue-600 text-white':'bg-white hover:bg-slate-50'}">${i}</button>`;
+                } else if (i === currentPage-2 || i === currentPage+2) {
+                    html += `<span class="px-2">...</span>`;
                 }
             }
-        });
+            
+            html += `<button onclick="changePage(${currentPage+1})" ${currentPage===totalPages?'disabled':''} class="px-3 py-1 rounded border ${currentPage===totalPages?'bg-slate-100 text-slate-400':'bg-white hover:bg-slate-50'}">></button>`;
+            container.innerHTML = html;
+        }
 
-        // 防止页面滚动
-        document.addEventListener('touchmove', (e) => {
-            if (e.target.closest('.text-display')) {
-                e.preventDefault();
+        function changePage(page) {
+            currentPage = page;
+            renderContent();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function filterContent(query) {
+            currentPage = 1;
+            renderContent();
+        }
+
+        function openDetail(id) {
+            const item = repairDatabase.find(r => r.id === id);
+            if (!item) return;
+
+            const difficultyConfig = {
+                'easy': {class: 'bg-emerald-100 text-emerald-800', text: '简单'},
+                'medium': {class: 'bg-blue-100 text-blue-800', text: '中等'},
+                'hard': {class: 'bg-amber-100 text-amber-800', text: '困难'},
+                'expert': {class: 'bg-purple-100 text-purple-800', text: '专家级'},
+                'emergency': {class: 'bg-red-100 text-red-800', text: '紧急'}
+            };
+            const diff = difficultyConfig[item.difficulty];
+
+            document.getElementById('modalCategory').textContent = item.categoryName;
+            document.getElementById('modalDifficulty').className = `px-2 py-0.5 rounded text-xs font-bold ${diff.class}`;
+            document.getElementById('modalDifficulty').textContent = diff.text;
+            document.getElementById('modalTitle').textContent = item.title;
+
+            let content = `
+                <div class="detail-grid">
+                    <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+                        <h4 class="font-bold text-red-900 mb-4 flex items-center gap-2"><i class="fas fa-stethoscope"></i>故障现象</h4>
+                        <ul class="space-y-2">
+                            ${item.symptoms.map(s => `<li class="symptom-item text-red-800 text-sm">${s}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+                        <h4 class="font-bold text-blue-900 mb-4 flex items-center gap-2"><i class="fas fa-search"></i>可能原因</h4>
+                        <ul class="space-y-2">
+                            ${item.causes.map((c, i) => `<li class="cause-item text-blue-800 text-sm"><span class="font-bold text-blue-600 mr-1">${i+1}.</span>${c}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="md:col-span-2 bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+                        <h4 class="font-bold text-emerald-900 mb-4 flex items-center gap-2"><i class="fas fa-wrench"></i>维修方案</h4>
+                        <div class="space-y-3">
+                            ${item.solutions.map((s, i) => `
+                                <div class="solution-step bg-white p-3 rounded-lg border border-emerald-200">
+                                    <p class="text-slate-700 text-sm leading-relaxed">${s}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-5 border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2"><i class="fas fa-toolbox text-slate-500"></i>所需工具</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${item.tools.map(t => `<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs border border-slate-200">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    ${item.warning ? `
+                        <div class="bg-red-100 border-l-4 border-red-500 p-5 rounded-r-xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-exclamation-triangle text-red-600 text-xl mt-0.5"></i>
+                                <div>
+                                    <h5 class="font-bold text-red-900 mb-1">安全警示</h5>
+                                    <p class="text-red-800 text-sm">${item.warning}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${item.note ? `
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-2">
+                            <i class="fas fa-info-circle text-amber-500 mt-0.5"></i>
+                            <p class="text-sm text-amber-800">${item.note}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('detailModal').classList.remove('hidden');
+            document.getElementById('detailModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            document.getElementById('detailModal').classList.remove('flex');
+        }
+
+        function toggleView(view) {
+            currentView = view;
+            document.getElementById('gridViewBtn').className = view === 'grid' ? 'p-2 rounded-lg bg-blue-600 text-white' : 'p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600';
+            document.getElementById('listViewBtn').className = view === 'list' ? 'p-2 rounded-lg bg-blue-600 text-white' : 'p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600';
+            renderContent();
+        }
+
+        // Calculator Functions (Simplified)
+        function showCalc(type) {
+            const modal = document.getElementById('calcModal');
+            const title = document.getElementById('calcTitle');
+            const content = document.getElementById('calcContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            if (type === 'power') {
+                title.textContent = '功率电流计算';
+                content.innerHTML = `
+                    <select id="pVolt" class="w-full p-2 border rounded mb-2">
+                        <option value="220">220V 单相</option>
+                        <option value="380">380V 三相</option>
+                    </select>
+                    <input type="number" id="pCurr" placeholder="电流(A)" class="w-full p-2 border rounded mb-2">
+                    <button onclick="alert('功率=' + (document.getElementById('pVolt').value*document.getElementById('pCurr').value/1000).toFixed(2) + 'kW')" class="w-full py-2 bg-blue-600 text-white rounded">计算</button>
+                `;
+            } else if (type === 'cable') {
+                title.textContent = '电缆载流量';
+                content.innerHTML = `
+                    <input type="number" id="cPower" placeholder="功率(W)" class="w-full p-2 border rounded mb-2">
+                    <button onclick="const i=document.getElementById('cPower').value/220; alert('电流='+i.toFixed(1)+'A, 建议线径'+(i/5).toFixed(1)+'mm²')" class="w-full py-2 bg-emerald-600 text-white rounded">计算</button>
+                `;
+            } else {
+                title.textContent = '计算器';
+                content.innerHTML = '<p class="text-slate-500">功能开发中...</p>';
             }
-        }, { passive: false });
+        }
+
+        function closeCalcModal() {
+            document.getElementById('calcModal').classList.add('hidden');
+            document.getElementById('calcModal').classList.remove('flex');
+        }
+
+        function showColorCode() {
+            alert('色环电阻识读：\n\n黑0 棕1 红2 橙3 黄4\n绿5 蓝6 紫7 灰8 白9\n\n金×0.1 银×0.01\n\n误差：金±5% 银±10% 棕±1%');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.id === 'detailModal') closeModal();
+            if (event.target.id === 'calcModal') closeCalcModal();
+        }
     </script>
 </body>
 </html>
